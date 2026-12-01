@@ -7,6 +7,16 @@
   <link rel="alternate" href="https://juninmd.github.io/evo-agent/"/>
   <updated>2026-12-01T00:00:00Z</updated>
   <entry>
+    <id>https://juninmd.github.io/evo-agent/reports/monthly-2026-12-01-relatorio-mensal-modelos-de-acao-e-benchmarks-para-mundo-real-e-aprimoramento-e-</id>
+    <title>Relatorio Mensal: Modelos de ação e benchmarks para mundo real e Aprimoramento e estabilidade de modelos de visão-linguagem</title>
+    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/monthly-2026-12-01-relatorio-mensal-modelos-de-acao-e-benchmarks-para-mundo-real-e-aprimoramento-e-"/>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <summary type="text">EponaX: Recipes for Training and Deploying WorldAction Models in the Real World https://huggingface.co/papers/2611.35081: Worldaction models aim to convert predictive scene representations into driving decisions, requiring efficient processing of multicamera context and longhorizon dynamics within vehicle computational limits. The planner must dynamically retrieve relevant evidence as trajectory hypotheses evolve, addressing the core challenge of realworld deployment scalability.</summary>
+    <category term="monthly-report"/>
+    <category term="ai-agents"/>
+    <category term="llm"/>
+  </entry>
+  <entry>
     <id>https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-01-devbrief-2026-12-01</id>
     <title>Radar dev 01/12/2026</title>
     <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-01-devbrief-2026-12-01"/>
@@ -581,17 +591,5 @@
     <category term="vendors"/>
     <category term="papers"/>
     <category term="community"/>
-  </entry>
-  <entry>
-    <id>https://juninmd.github.io/evo-agent/reports/devtips-2026-11-05-devtips-2026-11-05</id>
-    <title>Código com IA na Prática — 05/11/2026</title>
-    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devtips-2026-11-05-devtips-2026-11-05"/>
-    <updated>2026-11-05T00:00:00Z</updated>
-    <summary type="text">4 novidades de Claude Code, VS Code e OpenCode transformadas em prática.</summary>
-    <category term="claude-code"/>
-    <category term="vscode"/>
-    <category term="opencode"/>
-    <category term="boas-praticas"/>
-    <category term="dicas"/>
   </entry>
 </feed>
