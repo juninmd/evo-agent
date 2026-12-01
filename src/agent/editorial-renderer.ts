@@ -12,12 +12,13 @@ import {
   hasPromptLeak,
   looksGarbled,
 } from "./editorial.js";
+import { markdownLink, markdownText } from "./markdown.js";
 
 export function buildReferencesSection(articles: Article[]): string {
   if (articles.length === 0) return "";
   const lines = articles.map(
     (article, index) =>
-      `${index + 1}. [${displayTitle(article)}](${article.url}) — ${sourceName(article)}`,
+      `${index + 1}. ${markdownLink(displayTitle(article), article.url)} — ${markdownText(sourceName(article))}`,
   );
   return ["## Fontes e Referências", "", ...lines].join("\n");
 }
@@ -129,7 +130,7 @@ export function renderEditorialDraft(
       "",
       body,
       "",
-      `*[Fonte: ${displayTitle(article)}](${article.url}) · ${sourceLabel(article)}*`,
+      `*${markdownLink(`Fonte: ${displayTitle(article)}`, article.url)} · ${markdownText(sourceLabel(article))}*`,
     ].join("\n");
     const theme = editorialTheme(article);
     sections.set(theme, [...(sections.get(theme) ?? []), item]);

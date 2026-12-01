@@ -1,4 +1,5 @@
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -90,7 +91,16 @@ impl Settings {
         fs::create_dir_all(dir).map_err(io_error)?;
         let body = serde_json::to_string_pretty(self)
             .map_err(|error| AppError::Config(error.to_string()))?;
-        fs::write(Self::path(dir), body).map_err(io_error)
+        let path = Self::path(dir);
+        let mut options = fs::OpenOptions::new();
+        options.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        let mut file = options.open(&path).map_err(io_error)?;
+        file.write_all(body.as_bytes()).map_err(io_error)
     }
 
     pub fn view(&self) -> SettingsView {
