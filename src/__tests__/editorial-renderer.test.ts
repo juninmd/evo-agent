@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildReferencesSection,
   buildTagsFromGroups,
   groupBySourceType,
 } from "../agent/editorial-renderer.js";
@@ -74,5 +75,24 @@ describe("buildTagsFromGroups", () => {
     const tags = buildTagsFromGroups(groupBySourceType(articles));
     expect(tags).toContain("openrouter");
     expect(tags.some((tag) => tag.includes(":"))).toBe(false);
+  });
+});
+
+describe("buildReferencesSection", () => {
+  it("escapes markdown and refuses non-http links from crawled titles", () => {
+    const section = buildReferencesSection([
+      article({
+        title: "x](https://phish) <img src=x onerror=alert(1)>",
+        url: "javascript:alert(1)",
+      }),
+    ]);
+    expect(section).not.toContain("](https://phish)");
+    expect(section).not.toContain("<img");
+    expect(section).not.toContain("javascript:");
+  });
+
+  it("keeps a normal https source as a link", () => {
+    const section = buildReferencesSection([article()]);
+    expect(section).toContain("[Titulo](https://example.com/a)");
   });
 });
