@@ -11,6 +11,7 @@ import {
   pollFeedback,
 } from "./notifier/feedback.js";
 import { runModelAlerts } from "./notifier/model-alerts.js";
+import { processNotification } from "./notifier/outbox.js";
 import {
   notifyDevAlert,
   notifyDevBrief,
@@ -38,11 +39,27 @@ export async function devBriefCycle() {
     });
     return key;
   });
-  const delivery = await notifyDevBrief(brief.message, url, feedbackRows(keys));
+  // The custom vote card is the notification. Own the row status here or the
+  // next outbox flush sends a second, generic card for the same edition.
+  const delivery = await processNotification(
+    db,
+    () => notifyDevBrief(brief.message, url, feedbackRows(keys)),
+    {
+      url,
+      title: brief.article.title,
+      summary: brief.article.summary,
+      kind: "report",
+      notification_attempts: 0,
+    },
+  );
   db.recordMetric("devbrief.items", brief.top.length);
   db.setState("last_devbrief_at", new Date().toISOString());
   log.info(`=== Dev brief published: ${url} ===`);
-  return { url, notified: delivery.delivered, items: brief.top.length };
+  return {
+    url,
+    notified: delivery === "delivered",
+    items: brief.top.length,
+  };
 }
 
 /**

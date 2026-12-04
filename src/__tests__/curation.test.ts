@@ -383,6 +383,26 @@ describe("editorial curation", () => {
     ).toHaveLength(2);
   });
 
+  it("keeps same-generation Claude variants as distinct stories", () => {
+    const result = curateArticles([
+      article(
+        "Claude 3.5 Sonnet é liberado para todos os clientes",
+        "Anthropic News",
+        "https://anthropic.com/news/sonnet",
+      ),
+      article(
+        "Claude 3.5 Haiku reduz o custo de entrada",
+        "Anthropic News",
+        "https://anthropic.com/news/haiku",
+      ),
+    ]);
+
+    expect(result.selected.map((item) => item.article.title).sort()).toEqual([
+      "Claude 3.5 Haiku reduz o custo de entrada",
+      "Claude 3.5 Sonnet é liberado para todos os clientes",
+    ]);
+  });
+
   it("guarantees a primary quota when community posts outscore official releases", () => {
     const reddit = Array.from({ length: 8 }, (_, index) =>
       article(

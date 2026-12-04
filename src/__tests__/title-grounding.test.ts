@@ -54,6 +54,37 @@ describe("title grounding", () => {
     expect(ungroundedClaims(out.dek, body)).toEqual([]);
   });
 
+  it("keeps CamelCase brand names intact when joining replacement headlines", () => {
+    const twoHighlights: EditorialDraft = {
+      ...draft("ignored", ""),
+      title: "Anthropic revela compromisso de 900 bilhões",
+      highlights: [
+        {
+          sourceIndex: 0,
+          headline: "Claude Code adiciona hooks",
+          whatHappened: "Claude Code adiciona hooks.",
+          whyItMatters: "Hooks ficam mais seguros.",
+          evidence: "a".repeat(40),
+        },
+        {
+          sourceIndex: 1,
+          headline: "GitHub Copilot ganha agentes",
+          whatHappened: "GitHub Copilot ganha agentes.",
+          whyItMatters: "O editor passa a orquestrar tarefas.",
+          evidence: "b".repeat(40),
+        },
+      ],
+    };
+
+    const { draft: out } = groundDraftFraming(
+      twoHighlights,
+      "Claude Code adiciona hooks. GitHub Copilot ganha agentes.",
+    );
+    expect(out.title).toBe(
+      "Claude Code adiciona hooks; GitHub Copilot ganha agentes",
+    );
+  });
+
   it("leaves a grounded draft untouched", () => {
     const ok = draft(
       "Ollama remove limite de 128k tokens para Claude Code",
