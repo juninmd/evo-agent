@@ -1,4 +1,4 @@
-import type { Server } from "node:http";
+import { request as httpRequest, type Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isAuthorized } from "../api/auth.js";
 import { ApiError, intParam, matchPath, stringParam } from "../api/http.js";
@@ -316,6 +316,23 @@ describe("api server", () => {
     const response = await fetch(`${base}/healthz`);
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ status: "ok" });
+  });
+
+  it("does not crash on a caller-controlled malformed Host header", async () => {
+    const status = await new Promise<number>((resolve, reject) => {
+      const req = httpRequest(
+        `${base}/healthz`,
+        { headers: { host: "bad host" } },
+        (res) => {
+          res.resume();
+          resolve(res.statusCode ?? 0);
+        },
+      );
+      req.on("error", reject);
+      req.end();
+    });
+
+    expect(status).toBe(200);
   });
 
   it("refuses every data route without a valid bearer token", async () => {

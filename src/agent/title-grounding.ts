@@ -54,10 +54,12 @@ function joinHeadlines(headlines: string[]): string {
   return title || headlines[0]?.slice(0, MAX_TITLE) || "";
 }
 
-// Headlines are sentence case; keep proper nouns/acronyms (second letter upper
-// or a digit) intact when one is joined mid-title.
+// Headlines are sentence case; keep proper nouns/acronyms (GitHub, OpenAI,
+// GPT-6) and multi-word names (Claude Code) intact when one is joined mid-title.
 function lowerFirst(text: string): string {
-  return /^[A-Z][a-z]/.test(text) && !/^\p{Lu}\p{Ll}+ \p{Lu}/u.test(text)
+  const firstWord = text.split(/\s+/, 1)[0] ?? "";
+  const sentenceCaseWord = /^\p{Lu}\p{Ll}+$/u.test(firstWord);
+  return sentenceCaseWord && !/^\p{Lu}\p{Ll}+ \p{Lu}/u.test(text)
     ? text.charAt(0).toLowerCase() + text.slice(1)
     : text;
 }

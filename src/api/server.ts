@@ -55,7 +55,15 @@ export function createApiServer(options: ApiServerOptions = {}) {
     options.routes ?? createRoutes({ spawner: createRunSpawner(), startedAt });
 
   return createServer((req: IncomingMessage, res: ServerResponse) => {
-    void handle(req, res, routes, startedAt);
+    void handle(req, res, routes, startedAt).catch((error) => {
+      const message = error instanceof Error ? error.message : String(error);
+      log.error(`Unhandled API request failure: ${message}`);
+      if (!res.headersSent) {
+        sendJson(res, 500, { error: "internal error" });
+      } else {
+        res.destroy();
+      }
+    });
   });
 }
 
@@ -65,12 +73,14 @@ async function handle(
   routes: Route[],
   startedAt: number,
 ): Promise<void> {
-  const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "local"}`);
   const origin =
     typeof req.headers.origin === "string" ? req.headers.origin : undefined;
   const cors = applyCors(res, origin);
 
   try {
+    // Only the path and query are used. The Host header is caller-controlled,
+    // so parsing against it let a malformed value throw before this boundary.
+    const url = new URL(req.url ?? "/", "http://localhost");
     if (req.method === "OPTIONS") {
       res.writeHead(cors ? 204 : 405).end();
       return;
