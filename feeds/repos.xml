@@ -7,6 +7,18 @@
   <link rel="alternate" href="https://juninmd.github.io/evo-agent/"/>
   <updated>2026-12-05T00:00:00Z</updated>
   <entry>
+    <id>https://juninmd.github.io/evo-agent/reports/skillweek-2026-12-05-skillweek-2026-12-05</id>
+    <title>Laboratório da semana — 05/12/2026</title>
+    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/skillweek-2026-12-05-skillweek-2026-12-05"/>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary type="text">356 itens verificados para experimentar nesta semana.</summary>
+    <category term="skills"/>
+    <category term="agentes"/>
+    <category term="harness"/>
+    <category term="laboratorio"/>
+    <category term="pratica"/>
+  </entry>
+  <entry>
     <id>https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-05-devbrief-2026-12-05</id>
     <title>Radar dev 05/12/2026</title>
     <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-05-devbrief-2026-12-05"/>
@@ -600,19 +612,5 @@
     <category term="vendors"/>
     <category term="papers"/>
     <category term="community"/>
-  </entry>
-  <entry>
-    <id>https://juninmd.github.io/evo-agent/articles/2026-11-01-claude-opus-5-6-e-jogo-game-off-shift-influenciam-roadmap-de-ia</id>
-    <title>Claude Opus 5.6 e jogo Game Off SHIFT influenciam roadmap de IA</title>
-    <link rel="alternate" href="https://juninmd.github.io/evo-agent/articles/2026-11-01-claude-opus-5-6-e-jogo-game-off-shift-influenciam-roadmap-de-ia"/>
-    <updated>2026-11-01T00:00:00Z</updated>
-    <summary type="text">Uma nova geração de modelos de decisão entra em fase de testes enquanto a comunidade celebra o tema SHIFT no Game Off. Esses anúncios e relatos de usuários revelam desafios de integração e limitações de custo.</summary>
-    <category term="github"/>
-    <category term="reddit"/>
-    <category term="developer"/>
-    <category term="claudecode"/>
-    <category term="copilot"/>
-    <category term="codex"/>
-    <category term="openai"/>
   </entry>
 </feed>

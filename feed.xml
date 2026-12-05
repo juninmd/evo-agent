@@ -7,6 +7,18 @@
   <link rel="alternate" href="https://juninmd.github.io/evo-agent/"/>
   <updated>2026-12-05T00:00:00Z</updated>
   <entry>
+    <id>https://juninmd.github.io/evo-agent/reports/skillweek-2026-12-05-skillweek-2026-12-05</id>
+    <title>Laboratório da semana — 05/12/2026</title>
+    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/skillweek-2026-12-05-skillweek-2026-12-05"/>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary type="text">356 itens verificados para experimentar nesta semana.</summary>
+    <category term="skills"/>
+    <category term="agentes"/>
+    <category term="harness"/>
+    <category term="laboratorio"/>
+    <category term="pratica"/>
+  </entry>
+  <entry>
     <id>https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-05-devbrief-2026-12-05</id>
     <title>Radar dev 05/12/2026</title>
     <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-05-devbrief-2026-12-05"/>
@@ -562,24 +574,6 @@
     <category term="reddit"/>
     <category term="hackernews"/>
     <category term="releases"/>
-    <category term="community"/>
-  </entry>
-  <entry>
-    <id>https://juninmd.github.io/evo-agent/reports/radar-2026-11-07-radar-2026-11-07</id>
-    <title>Radar IA — 07/11/2026</title>
-    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/radar-2026-11-07-radar-2026-11-07"/>
-    <updated>2026-11-07T00:00:00Z</updated>
-    <summary type="text">Radar de 70 sinais de IA das ultimas 24h: Modelos: lançamentos e trending, Reddit, Hacker News, Releases e changelogs de agentes, Fabricantes e ferramentas, Pesquisa, Comunidade e produtos.</summary>
-    <category term="radar"/>
-    <category term="ia"/>
-    <category term="trending"/>
-    <category term="benchmarks"/>
-    <category term="models"/>
-    <category term="reddit"/>
-    <category term="hackernews"/>
-    <category term="releases"/>
-    <category term="vendors"/>
-    <category term="papers"/>
     <category term="community"/>
   </entry>
 </feed>
