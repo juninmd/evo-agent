@@ -7,21 +7,27 @@ import type { BriefItem, Section } from "./rank.js";
 const HEADINGS: Record<Section, string> = {
   breaking: "O que vai quebrar",
   claude: "Novidades do Claude",
+  changelogs: "Changelogs das empresas",
   models: "Modelos novos",
+  community: "O que a comunidade está discutindo",
   repos: "Repositórios em alta",
   tools: "Ferramentas novas",
 };
 const ICONS: Record<Section, string> = {
   breaking: "⚠️",
   claude: "🟠",
+  changelogs: "📋",
   models: "🧠",
+  community: "💬",
   repos: "⭐",
   tools: "🛠️",
 };
 export const SECTION_ORDER: Section[] = [
   "breaking",
   "claude",
+  "changelogs",
   "models",
+  "community",
   "repos",
   "tools",
 ];

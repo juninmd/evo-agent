@@ -6,6 +6,7 @@ import {
   isCitableXUrl,
   isHackerNewsRelevant,
   isHost,
+  isTabNewsAiRelated,
   parseGitHubStarCount,
   summarizeSourceContent,
   todayIso,
@@ -26,9 +27,10 @@ import {
 describe("crawler transformations", () => {
   it("crawls the focus communities before the rest", () => {
     const ordered = orderedCommunitySubreddits();
-    expect(ordered.slice(0, 4).sort()).toEqual([
+    expect(ordered.slice(0, 5).sort()).toEqual([
       "ClaudeCode",
       "GithubCopilot",
+      "LocalLLaMA",
       "codex",
       "vscode",
     ]);
@@ -38,10 +40,10 @@ describe("crawler transformations", () => {
   it("rotates only the non-focus tail so a capped sweep eventually covers it", () => {
     const base = orderedCommunitySubreddits();
     const rotated = orderedCommunitySubreddits(5);
-    expect(rotated.slice(0, 4)).toEqual(base.slice(0, 4));
-    expect(rotated[4]).toBe(base[4 + 5]);
+    expect(rotated.slice(0, 5)).toEqual(base.slice(0, 5));
+    expect(rotated[5]).toBe(base[5 + 5]);
     expect([...rotated].sort()).toEqual([...base].sort());
-    expect(orderedCommunitySubreddits((base.length - 4) * 3)).toEqual(base);
+    expect(orderedCommunitySubreddits((base.length - 5) * 3)).toEqual(base);
   });
 
   it("caps the Reddit sweep by elapsed time", () => {
@@ -65,6 +67,9 @@ describe("crawler transformations", () => {
     }
     expect(focus.postLimit).toBeGreaterThan(regular.postLimit);
     expect(focus.commentLimit).toBeGreaterThan(regular.commentLimit);
+    // Only focus communities spend requests on comment threads.
+    expect(regular.commentLimit).toBe(0);
+    expect(subredditPlan("LocalLLaMA").focus).toBe(true);
   });
 
   it("waits out Reddit throttling on focus feeds for a bounded number of tries", () => {
@@ -287,5 +292,38 @@ describe("crawler transformations", () => {
 
     expect(isHost("javascript:alert(1)", "x.com")).toBe(false);
     expect(isHost("ftp://x", "x.com")).toBe(false);
+  });
+});
+
+describe("isTabNewsAiRelated", () => {
+  // Today's "relevant" list mixes pitches and personal finance with AI posts.
+  it("keeps AI posts and drops the rest", () => {
+    expect(
+      isTabNewsAiRelated(
+        "Como saímos das IDEs para as ADEs?",
+        "Agentes de IA no editor",
+      ),
+    ).toBe(true);
+    expect(
+      isTabNewsAiRelated("RAG Local com Embeddings BGE e ChromaDB", ""),
+    ).toBe(true);
+    expect(
+      isTabNewsAiRelated(
+        "[Filosofia] Como a Inteligência Artificial afeta você?",
+        "",
+      ),
+    ).toBe(true);
+    expect(
+      isTabNewsAiRelated(
+        "Como calcular quanto sobra no mês",
+        "Planilha do cartão de crédito",
+      ),
+    ).toBe(false);
+  });
+
+  it("matches whole words, so 'dia' and 'mais' are not 'ia' or 'ai'", () => {
+    expect(isTabNewsAiRelated("Bom dia, mais um checklist de Linux", "")).toBe(
+      false,
+    );
   });
 });

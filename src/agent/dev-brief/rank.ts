@@ -1,5 +1,12 @@
 /** What the brief ranks and prints; built from crawler rows, catalog cards or star history. */
-export type Section = "breaking" | "claude" | "models" | "repos" | "tools";
+export type Section =
+  | "breaking"
+  | "claude"
+  | "changelogs"
+  | "models"
+  | "community"
+  | "repos"
+  | "tools";
 
 export interface BriefItem {
   section: Section;
@@ -14,15 +21,17 @@ export interface BriefItem {
   strength: number;
 }
 
-/** Per-section caps for the 5-item Telegram brief; order is priority. */
+/** Per-section caps for the 8-item Telegram brief; order is priority. */
 const QUOTA: Array<[Section, number]> = [
   ["breaking", 1],
   ["claude", 2],
+  ["changelogs", 1],
   ["models", 1],
+  ["community", 1],
   ["repos", 1],
   ["tools", 1],
 ];
-export const BRIEF_SIZE = 5;
+export const BRIEF_SIZE = 8;
 
 function escapeRegex(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

@@ -13,7 +13,7 @@ export const RUN_MODE_SUMMARY: Record<RunMode, string> = {
   SKILL_WEEK:
     "Weekly lesson: one hands-on tutorial plus every vetted item, exit",
   DEV_BRIEF:
-    "Short daily brief: Claude, breaking changes, models, repos, tools, exit",
+    "Short daily brief: Claude, breaking, changelogs, models, community, exit",
   WEEKLY: "Publish the weekly report, exit",
   BIWEEKLY: "Publish the biweekly report, exit",
   MONTHLY: "Publish the monthly report, exit",

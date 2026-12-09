@@ -10,6 +10,9 @@ const feed = (name: string, url: string, tags: string[]) => ({
 });
 
 const gh = (repo: string) => `https://github.com/${repo}/releases.atom`;
+// Community-kept feeds for vendor pages that publish none.
+const mirror = (name: string) =>
+  `https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_${name}.xml`;
 
 export const AGENT_SOURCES = [
   // Coding agents: release notes carry the behavior changes users hit first.
@@ -87,11 +90,19 @@ export const AGENT_SOURCES = [
   ]),
   feed("SGLang Releases", gh("sgl-project/sglang"), ["sglang", "inference"]),
   // Vendor engineering blogs without a native feed.
-  feed(
-    "Anthropic Engineering",
-    "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml",
-    ["anthropic", "engineering", "agents"],
-  ),
+  feed("Anthropic Engineering", mirror("anthropic_engineering"), [
+    "anthropic",
+    "engineering",
+    "agents",
+  ]),
+  feed("Windsurf Changelog", mirror("windsurf_changelog"), [
+    "windsurf",
+    "coding-agent",
+    "changelog",
+  ]),
+  feed("xAI News", mirror("xainews"), ["xai", "grok", "models"]),
+  feed("Ollama Blog", mirror("ollama"), ["ollama", "local-ai", "models"]),
+  feed("Meta AI Blog", mirror("meta_ai"), ["meta", "llama", "models"]),
   feed("Cloudflare AI Blog", "https://blog.cloudflare.com/tag/ai/rss/", [
     "cloudflare",
     "ai",
