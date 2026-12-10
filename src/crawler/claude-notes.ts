@@ -12,7 +12,7 @@ export const CLAUDE_NOTES_URL =
 const CLAUDE_NOTES_MD = `${CLAUDE_NOTES_URL}.md`;
 /** Deprecations are announced months ahead; the removal date is what matters. */
 const DEPRECATION_LOOKBACK_DAYS = 240;
-const MONTHS = [
+export const MONTHS = [
   "january",
   "february",
   "march",
@@ -33,7 +33,7 @@ const DATE_TEXT = new RegExp(
 const BREAKING = /\b(deprecat\w*|retir\w*|remov\w*|sunset\w*|end of life)\b/i;
 // The removal date follows these words; the announcement date does not.
 const REMOVAL_CUE =
-  /\b(removal|removed|retirement|retired|retiring|sunset|end of life)\b[^.]*?$/i;
+  /\b(removal|removed|retirement|retired|retiring|sunset|end of life|shut down|shutdown)\b[^.]*?$/i;
 
 export interface ReleaseNote {
   day: string;
@@ -47,7 +47,11 @@ export interface Removal {
   note: ReleaseNote;
 }
 
-function isoFromText(month: string, day: string, year: string): string | null {
+export function isoFromText(
+  month: string,
+  day: string,
+  year: string,
+): string | null {
   const monthIndex = MONTHS.indexOf(month.toLowerCase());
   if (monthIndex < 0) return null;
   const iso = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${day.padStart(2, "0")}`;
@@ -105,7 +109,7 @@ export function plainNote(text: string): string {
   );
 }
 
-/** Last date after a removal cue: "deprecated X, with removal on November 30, 2026". */
+/** Latest date after a removal cue: "deprecated X, with removal on November 30, 2026". */
 export function removalDate(text: string): string | null {
   const plain = plainNote(text);
   if (!BREAKING.test(plain)) return null;
@@ -113,7 +117,9 @@ export function removalDate(text: string): string | null {
   for (const match of plain.matchAll(DATE_TEXT)) {
     const before = plain.slice(0, match.index);
     if (REMOVAL_CUE.test(before)) {
-      found = isoFromText(match[1], match[2], match[3]) ?? found;
+      const date = isoFromText(match[1], match[2], match[3]);
+      // Several removals in one note: the latest still matters longest.
+      if (date && (!found || date > found)) found = date;
     }
   }
   return found;
@@ -142,12 +148,16 @@ export function upcomingRemovals(
  * Anchored by content, not position: a bullet added above others on the same
  * day must not shift every id (dropping the new note, re-saving an old one).
  */
-export function noteUrl(note: ReleaseNote): string {
+export function noteUrlAt(note: ReleaseNote, base: string): string {
   const hash = createHash("sha256")
     .update(plainNote(note.text))
     .digest("hex")
     .slice(0, 10);
-  return `${CLAUDE_NOTES_URL}#${note.day}-${hash}`;
+  return `${base}#${note.day}-${hash}`;
+}
+
+export function noteUrl(note: ReleaseNote): string {
+  return noteUrlAt(note, CLAUDE_NOTES_URL);
 }
 
 function daysBefore(day: string, days: number): string {
@@ -171,15 +181,24 @@ const defaultDeps: ClaudeNotesDeps = {
   },
 };
 
+/** Where a parsed changelog lands: its source name, page and title prefix. */
+export interface ChangelogTarget {
+  source: string;
+  pageUrl: string;
+  /** "Claude API" gives titles like "Claude API 2026-11-17: …". */
+  label: string;
+  tags: string[];
+}
+
 /**
  * Recent notes land as articles; older ones only when they announce a removal
  * still ahead, so "O que vai quebrar" sees deprecations made months ago.
  */
-export async function crawlClaudeNotes(
+export function saveReleaseNotes(
+  notes: ReleaseNote[],
+  target: ChangelogTarget,
   now = new Date(),
-  deps: ClaudeNotesDeps = defaultDeps,
-): Promise<number> {
-  const notes = parseReleaseNotes(await deps.fetch());
+): number {
   if (notes.length === 0) throw new Error("No release note parsed");
   const today = now.toISOString().slice(0, 10);
   const recent = daysBefore(today, FEED_MAX_AGE_DAYS);
@@ -190,18 +209,17 @@ export async function crawlClaudeNotes(
     const keep =
       note.day >= recent ||
       (removal !== null && removal >= today && note.day >= lookback);
-    const url = noteUrl(note);
+    const url = noteUrlAt(note, target.pageUrl);
     if (!keep || db.urlExists(url)) continue;
     const plain = plainNote(note.text);
     db.saveArticle({
-      title: `Claude API ${note.day}: ${headline(plain)}`,
-      source: CLAUDE_NOTES_SOURCE,
+      title: `${target.label} ${note.day}: ${headline(plain)}`,
+      source: target.source,
       url,
       summary: summarizeSourceContent(plain, 500),
       body: note.text,
       tags: JSON.stringify([
-        "claude",
-        "anthropic",
+        ...target.tags,
         "release-notes",
         ...(removal ? ["deprecation", `removal:${removal}`] : []),
       ]),
@@ -209,6 +227,22 @@ export async function crawlClaudeNotes(
     });
     saved++;
   }
-  log.info(`Crawled ${CLAUDE_NOTES_SOURCE}, ${saved} new notes`);
+  log.info(`Crawled ${target.source}, ${saved} new notes`);
   return saved;
+}
+
+export async function crawlClaudeNotes(
+  now = new Date(),
+  deps: ClaudeNotesDeps = defaultDeps,
+): Promise<number> {
+  return saveReleaseNotes(
+    parseReleaseNotes(await deps.fetch()),
+    {
+      source: CLAUDE_NOTES_SOURCE,
+      pageUrl: CLAUDE_NOTES_URL,
+      label: "Claude API",
+      tags: ["claude", "anthropic"],
+    },
+    now,
+  );
 }

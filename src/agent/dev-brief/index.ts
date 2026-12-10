@@ -15,6 +15,7 @@ import {
   type RepoVelocity,
   rankVelocity,
 } from "../../crawler/repo-velocity.js";
+import { VENDOR_CHANGELOGS } from "../../crawler/vendor-changelogs.js";
 import {
   feedbackStore,
   sourceWeights,
@@ -34,12 +35,16 @@ import {
   type Section,
   sortSection,
 } from "./rank.js";
+import { modelLine, renderBriefMessage, renderBriefPage } from "./render.js";
 import {
-  clip,
-  modelLine,
-  renderBriefMessage,
-  renderBriefPage,
-} from "./render.js";
+  breakingDate,
+  changelogItems,
+  communityItems,
+  communityPlace,
+  fromArticle,
+  REMOVAL_TAGGED,
+  spreadBy,
+} from "./sections.js";
 
 const CLAUDE_SOURCES = new Set([
   CLAUDE_NOTES_SOURCE,
@@ -51,8 +56,6 @@ const CLAUDE_SOURCES = new Set([
   "Claude Agent SDK Releases",
 ]);
 const TOOL_SOURCES = new Set([MCP_REGISTRY_SOURCE, "GitHub Agent Skills"]);
-const BREAKING_HORIZON_DAYS = 60;
-const REMOVAL_TAG = /"removal:(\d{4}-\d{2}-\d{2})"/;
 const PER_SECTION = 6;
 
 export interface DevBriefDeps {
@@ -67,7 +70,9 @@ export interface DevBriefDeps {
 const defaultDeps: DevBriefDeps = {
   recent: () => db.getArticlesSince(1, 3000),
   breaking: () =>
-    db.getArticlesSince(240, 1000, { source: CLAUDE_NOTES_SOURCE }),
+    [CLAUDE_NOTES_SOURCE, ...VENDOR_CHANGELOGS.map((c) => c.source)].flatMap(
+      (source) => db.getArticlesSince(240, 1000, { source }),
+    ),
   catalog: fetchModelCatalog,
   velocity: (today) => rankVelocity(repoStars.since(addDays(today, -8)), today),
   readme: async (repo) => {
@@ -83,41 +88,10 @@ const defaultDeps: DevBriefDeps = {
   }),
 };
 
-const NOTE_DAY = /#(\d{4}-\d{2}-\d{2})-[0-9a-f]{10}$/;
-
-/** Newer first: the note's own day, else when it was crawled. */
-function noteTime(article: Article): number {
-  const match = article.url.match(NOTE_DAY);
-  if (match) return Date.parse(match[1]);
-  const crawled = Date.parse(`${article.crawled_at.replace(" ", "T")}Z`);
-  return Number.isNaN(crawled) ? 0 : crawled;
-}
-
-function fromArticle(
-  section: Section,
-  article: Article,
-  strength = noteTime(article),
-): BriefItem {
-  const command = article.body?.match(/```(?:bash|sh)?\n([^\n]{1,140})\n```/);
-  return {
-    section,
-    title: article.title.replace(/^Claude API \d{4}-\d{2}-\d{2}: /, ""),
-    url: article.url,
-    line: clip(article.summary, 300),
-    source: article.source,
-    command: command?.[1] ?? null,
-    strength,
-  };
-}
-
 export function breakingItems(articles: Article[], today: string): BriefItem[] {
-  const horizon = addDays(today, BREAKING_HORIZON_DAYS);
   return articles
-    .map((article) => ({ article, date: article.tags.match(REMOVAL_TAG)?.[1] }))
-    .filter(
-      (row): row is { article: Article; date: string } =>
-        !!row.date && row.date >= today && row.date <= horizon,
-    )
+    .map((article) => ({ article, date: breakingDate(article.tags, today) }))
+    .filter((row): row is { article: Article; date: string } => !!row.date)
     .sort((a, b) => a.date.localeCompare(b.date))
     .map(({ article, date }) => {
       const [y, m, d] = date.split("-");
@@ -141,6 +115,18 @@ async function repoItems(
       source: "GitHub Trending",
       command: installCommand(text),
       strength: repo.perDay,
+    });
+  }
+  return items;
+}
+
+/** One vendor or forum per slot before any repeats. */
+function spread(section: Section, items: BriefItem[]): BriefItem[] {
+  if (section === "changelogs") return spreadBy(items, (item) => item.source);
+  if (section === "community") {
+    return spreadBy(items, (item) => {
+      const place = communityPlace(item.source) ?? "";
+      return place.startsWith("r/") ? "Reddit" : place;
     });
   }
   return items;
@@ -172,10 +158,11 @@ export async function generateDevBrief(
       "claude",
       recent
         .filter(
-          (a) => CLAUDE_SOURCES.has(a.source) && !/"removal:/.test(a.tags),
+          (a) => CLAUDE_SOURCES.has(a.source) && !REMOVAL_TAGGED.test(a.tags),
         )
         .map((a) => fromArticle("claude", a)),
     ],
+    ["changelogs", changelogItems(recent, today)],
     [
       "models",
       cards.map((card) => ({
@@ -187,6 +174,7 @@ export async function generateDevBrief(
         strength: card.launchedAt ?? 0,
       })),
     ],
+    ["community", communityItems(recent)],
     ["repos", await repoItems(deps.velocity(today).slice(0, 5), deps.readme)],
     [
       "tools",
@@ -199,7 +187,7 @@ export async function generateDevBrief(
   for (const [section, items] of raw) {
     // Breaking stays in date order: the nearest removal is the most urgent.
     const sorted = section === "breaking" ? items : sortSection(items, ctx);
-    sections.set(section, sorted.slice(0, PER_SECTION));
+    sections.set(section, spread(section, sorted).slice(0, PER_SECTION));
   }
   const top = pickTop(sections);
   if (top.length === 0) throw new Error("Nothing new for the dev brief");
@@ -215,7 +203,15 @@ export async function generateDevBrief(
       slug: `devbrief-${today}`,
       content: renderBriefPage(sections, cards),
       summary: `${top.length} destaques: ${top.map((item) => plain(item.title, 40)).join("; ")}.`,
-      tags: ["claude", "modelos", "repos", "ferramentas", "radar-dev"],
+      tags: [
+        "claude",
+        "changelogs",
+        "modelos",
+        "comunidade",
+        "repos",
+        "ferramentas",
+        "radar-dev",
+      ],
       date: today,
       sources: listed.map((item) => item.url),
       evidence: listed.map((item) => ({

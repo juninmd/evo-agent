@@ -70,15 +70,8 @@ const REDDIT_COMMUNITY_SUBREDDITS = [
   "AgenticAI",
   "LangChain",
   "ollama",
-  "artificial",
-  "singularity",
-  "ChatGPT",
   "ArtificialIntelligence",
   "deeplearning",
-  "MLQuestions",
-  "StableDiffusion",
-  "comfyui",
-  "SoraAi",
   // Development tools com IA
   "Cursor",
   "CursorIDE",
@@ -102,10 +95,6 @@ const REDDIT_COMMUNITY_SUBREDDITS = [
   "Tensorflow",
   "learnmachinelearning",
   "reinforcementlearning",
-  "datascience",
-  // Development & Tools
-  "learnprogramming",
-  "coding",
 ];
 
 /**
@@ -115,6 +104,7 @@ const REDDIT_COMMUNITY_SUBREDDITS = [
  */
 const REDDIT_FOCUS_SUBREDDITS = new Set([
   "ClaudeCode",
+  "LocalLLaMA",
   "codex",
   "vscode",
   "GithubCopilot",
@@ -126,10 +116,10 @@ const REDDIT_POSTS_PER_SUBREDDIT = 12;
 const REDDIT_FOCUS_POSTS_PER_SUBREDDIT = 20;
 /**
  * Comments cost one request per post, which is what exhausts the rate limit.
- * Only the top slice of each feed is enriched; the remaining posts still reach
- * the edition as post signals, for free.
+ * Only the focus communities are enriched; every other post still reaches the
+ * edition as a post signal, for free.
  */
-const REDDIT_COMMENT_POSTS_PER_SUBREDDIT = 4;
+const REDDIT_COMMENT_POSTS_PER_SUBREDDIT = 0;
 const REDDIT_FOCUS_COMMENT_POSTS_PER_SUBREDDIT = 8;
 const REDDIT_SORTS: ("top" | "new")[] = ["top", "new"];
 const REDDIT_COMMENTS_PER_POST = 30;

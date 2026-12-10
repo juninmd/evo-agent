@@ -44,6 +44,10 @@ import {
 } from "./reddit.js";
 import { enrichCreatedAt, parseStarsToday } from "./repo-velocity.js";
 import { TECHLEAD_SOURCES } from "./techlead-sources.js";
+import {
+  crawlVendorChangelog,
+  VENDOR_CHANGELOGS,
+} from "./vendor-changelogs.js";
 
 export { summarizeSourceContent };
 
@@ -277,7 +281,7 @@ const DEFAULT_SOURCES: FeedSource[] = [
   },
   {
     name: "OpenAI Blog",
-    url: "https://openai.com/blog/rss.xml",
+    url: "https://openai.com/news/rss.xml",
     tags: ["openai", "ai"],
   },
   // Developer tools & IDEs com IA
@@ -479,7 +483,7 @@ const DEFAULT_SOURCES: FeedSource[] = [
   },
   {
     name: "CrewAI Framework",
-    url: "https://github.com/joaomdmoura/crewai/releases.atom",
+    url: "https://github.com/crewAIInc/crewAI/releases.atom",
     tags: ["crewai", "agents", "llm-framework"],
   },
   {
@@ -970,6 +974,49 @@ interface TabNewsItem {
   body?: string;
 }
 
+const TABNEWS_AI_TERMS = [
+  "ia",
+  "ai",
+  "llm",
+  "llms",
+  "gpt",
+  "claude",
+  "gemini",
+  "openai",
+  "anthropic",
+  "agente",
+  "agentes",
+  "rag",
+  "mcp",
+  "copilot",
+  "cursor",
+  "codex",
+  "prompt",
+  "prompts",
+  "embeddings",
+  "ollama",
+  "deepseek",
+  "qwen",
+  "llama",
+  "inteligência artificial",
+  "machine learning",
+  "modelo de linguagem",
+  "modelos de linguagem",
+  "vibe coding",
+];
+const TABNEWS_AI_PATTERN = new RegExp(
+  `(^|[^\\p{L}\\p{N}])(${TABNEWS_AI_TERMS.join("|")})($|[^\\p{L}\\p{N}])`,
+  "iu",
+);
+
+/**
+ * TabNews "relevant" mixes pitches, personal finance and infra; the brief is
+ * about AI-assisted development. Whole words only: "ia" must not match "dia".
+ */
+export function isTabNewsAiRelated(title: string, body: string): boolean {
+  return TABNEWS_AI_PATTERN.test(`${title}\n${body.slice(0, 1500)}`);
+}
+
 async function crawlTabNews(): Promise<number> {
   let newCount = 0;
   try {
@@ -1014,6 +1061,7 @@ async function crawlTabNews(): Promise<number> {
       const tabcoins = item.tabcoins ?? 0;
       const comments = item.children_deep_count ?? 0;
       const body = item.body ?? bodyBySlug.get(item.slug) ?? "";
+      if (!isTabNewsAiRelated(item.title, body)) continue;
       const summary = summarizeSourceContent(body);
       if (summary.length < 80) continue;
 
@@ -1403,6 +1451,10 @@ async function crawlAllInner(): Promise<CrawlReport> {
     { name: "GitHub Trending", fn: crawlGitHubTrending },
     { name: AGENT_SKILLS_SOURCE, fn: () => crawlAgentSkills() },
     { name: CLAUDE_NOTES_SOURCE, fn: () => crawlClaudeNotes() },
+    ...VENDOR_CHANGELOGS.map((changelog) => ({
+      name: changelog.source,
+      fn: () => crawlVendorChangelog(changelog),
+    })),
     { name: MCP_REGISTRY_SOURCE, fn: () => crawlMcpRegistry() },
     { name: "Hacker News Algolia", fn: crawlHackerNewsAlgolia },
     { name: HF_PAPERS_SOURCE, fn: () => crawlHuggingFacePapers() },

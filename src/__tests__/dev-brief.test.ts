@@ -86,7 +86,15 @@ describe("ranking", () => {
         ["tools", tools],
       ]),
     );
-    expect(top.map((i) => i.title)).toEqual(["c1", "c2", "r1", "b", "c3"]);
+    expect(top.map((i) => i.title)).toEqual([
+      "c1",
+      "c2",
+      "r1",
+      "b",
+      "c3",
+      "c4",
+      "a",
+    ]);
   });
 
   it("weights sources by votes with a prior, already-known at half", () => {
@@ -162,7 +170,7 @@ describe("generateDevBrief", () => {
     rank: () => ({ stack: [], weights: new Map() }),
   };
 
-  it("builds every section and a 5-item numbered message", async () => {
+  it("builds every section and a numbered message", async () => {
     const brief = await generateDevBrief(
       new Date("2026-11-22T12:00:00Z"),
       deps,
@@ -185,6 +193,77 @@ describe("generateDevBrief", () => {
     // API identifiers keep their underscores in both outputs.
     expect(brief.message).toContain("billing_policy");
     expect(brief.article.content).toContain("billing_policy");
+  });
+
+  it("adds vendor changelogs and community posts, one forum per slot first", async () => {
+    const brief = await generateDevBrief(new Date("2026-11-22T12:00:00Z"), {
+      ...deps,
+      recent: () => [
+        ...deps.recent(),
+        article({
+          source: "OpenAI API Changelog",
+          title: "OpenAI API 2026-11-21: Released Health alerts.",
+          url: "https://developers.openai.com/api/docs/changelog#2026-11-21-aaaaaaaaaa",
+        }),
+        article({
+          source: "OpenAI API Changelog",
+          title: "OpenAI API 2026-11-20: Old model shuts down.",
+          tags: '["removal:2026-12-20"]',
+        }),
+        article({
+          source: "Gemini API Release Notes",
+          title: "Gemini API 2026-11-21: Far model shuts down.",
+          tags: '["removal:2027-06-01"]',
+        }),
+        article({ source: "Codex CLI Releases", title: "rust-v0.50.0" }),
+        article({
+          source: "Reddit Community Signals (LocalLLaMA)",
+          title: "Discussao: Qwen 4 local benchmarks",
+          engagement_score: 300,
+        }),
+        article({
+          source: "Reddit: ClaudeCode",
+          title: "Reddit: Hooks tips",
+          engagement_score: 200,
+        }),
+        article({
+          source: "Hacker News",
+          title: "Show HN: x",
+          engagement_score: 50,
+        }),
+        article({ source: "Reddit Search: claude code", title: "query hit" }),
+      ],
+    });
+    expect(brief.top.map((i) => i.section)).toEqual([
+      "breaking",
+      "claude",
+      "changelogs",
+      "models",
+      "community",
+      "repos",
+      "tools",
+      "changelogs",
+    ]);
+    const changelogs = brief.top.filter((i) => i.section === "changelogs");
+    // Two slots, two different vendors.
+    expect(new Set(changelogs.map((i) => i.source)).size).toBe(2);
+    expect(brief.article.content).toContain("Codex CLI: rust-v0.50.0");
+    expect(brief.article.content).toContain("OpenAI: Released Health alerts.");
+    // A removal past the 60-day window is still news: it waits on the page.
+    expect(brief.article.content).toContain("Gemini: Far model shuts down.");
+    expect(brief.top.find((i) => i.section === "community")?.title).toBe(
+      "r/LocalLLaMA: Qwen 4 local benchmarks",
+    );
+    // HN outranks the second Reddit post on the page: one per forum first.
+    const page = brief.article.content;
+    expect(page.indexOf("HN: Show HN")).toBeLessThan(
+      page.indexOf("r/ClaudeCode: Hooks tips"),
+    );
+    expect(page).toContain("## O que a comunidade está discutindo");
+    // Search feeds carry a query, not a community; removals go to breaking.
+    expect(page).not.toContain("query hit");
+    expect(changelogs.some((i) => i.title.includes("Old model"))).toBe(false);
+    expect(brief.message).toContain("8. 📋");
   });
 
   it("still publishes when the model catalog is down", async () => {

@@ -34,6 +34,11 @@
     "rss-parser": "^3.13.0",
     "zod": "^4.6.7"
   },
+  "overrides": {
+    "rimraf": {
+      "glob": "^14.0.9"
+    }
+  },
   "devDependencies": {
     "@biomejs/biome": "^2.6.7",
     "@types/better-sqlite3": "^9.6.0",
