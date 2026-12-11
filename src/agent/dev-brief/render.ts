@@ -1,3 +1,4 @@
+import { MCP_REGISTRY_SOURCE } from "../../crawler/mcp-registry.js";
 import type { ModelCard } from "../../crawler/model-launches.js";
 import { priceLine } from "../../crawler/model-launches.js";
 import { escapeHtml } from "../../utils/escape.js";
@@ -22,6 +23,9 @@ const ICONS: Record<Section, string> = {
   repos: "⭐",
   tools: "🛠️",
 };
+export const UNVETTED_NOTE =
+  "⚠️ Publicado há pouco no registro MCP e não auditado: leia o código antes de rodar.";
+
 export const SECTION_ORDER: Section[] = [
   "breaking",
   "claude",
@@ -47,15 +51,23 @@ export function restAfterTitle(item: BriefItem): string {
     .replace(/^Até \d{2}\/\d{2}\/\d{4}: /, "")
     .replace(/…$/, "")
     .trim();
-  return core && item.line.startsWith(core)
-    ? item.line.slice(core.length).trim()
-    : item.line;
+  // "Gemini: Lyria deprecation…" repeats a line that starts at "Lyria".
+  for (const prefix of [core, core.replace(/^[^:]{1,30}: /, "")]) {
+    if (prefix && item.line.startsWith(prefix)) {
+      return item.line.slice(prefix.length).trim();
+    }
+  }
+  return item.line;
 }
 
 function renderItem(item: BriefItem): string {
   const rest = restAfterTitle(item);
   return [
     `- **${link(clip(item.title, 110), item.url)}**${rest ? `: ${clip(rest, 300)}` : ""}`,
+    // Registry entries are hours old and unreviewed; the command runs their code.
+    item.command && item.source === MCP_REGISTRY_SOURCE
+      ? ` ${UNVETTED_NOTE}`
+      : "",
     item.command ? `\n${fence(item.command)}` : "",
   ].join("");
 }

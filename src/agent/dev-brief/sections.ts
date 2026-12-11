@@ -52,34 +52,25 @@ export function fromArticle(
   };
 }
 
-/**
- * Vendor changelogs other than Claude's, which has its own section. A label
- * names the vendor when the entry title is only a version ("rust-v0.50.0").
- */
-const CHANGELOG_LABELS = new Map<string, string | null>([
-  [OPENAI_CHANGELOG_SOURCE, null],
-  [GEMINI_CHANGELOG_SOURCE, null],
-  ["Cursor Changelog", "Cursor"],
-  ["GitHub Changelog", "GitHub"],
-  ["Codex CLI Releases", "Codex CLI"],
-  ["Gemini CLI Releases", "Gemini CLI"],
-  ["Copilot CLI Releases", "Copilot CLI"],
-  ["Windsurf Changelog", "Windsurf"],
+/** Vendor changelogs other than Claude's, which has its own section. */
+const CHANGELOG_SOURCES = new Set([
+  OPENAI_CHANGELOG_SOURCE,
+  GEMINI_CHANGELOG_SOURCE,
+  "Cursor Changelog",
+  "GitHub Changelog",
+  "Codex CLI Releases",
+  "Gemini CLI Releases",
+  "Copilot CLI Releases",
+  "Windsurf Changelog",
 ]);
 
 /** A removal months away stays a changelog item until breaking picks it up. */
 export function changelogItems(recent: Article[], today: string): BriefItem[] {
   return recent
     .filter(
-      (a) => CHANGELOG_LABELS.has(a.source) && !breakingDate(a.tags, today),
+      (a) => CHANGELOG_SOURCES.has(a.source) && !breakingDate(a.tags, today),
     )
-    .map((a) => {
-      const item = fromArticle("changelogs", a);
-      const label = CHANGELOG_LABELS.get(a.source);
-      return label && !item.title.startsWith(label)
-        ? { ...item, title: `${label}: ${item.title}` }
-        : item;
-    });
+    .map((a) => fromArticle("changelogs", a));
 }
 
 /** The forum a post came from, or null when the source is no community. */

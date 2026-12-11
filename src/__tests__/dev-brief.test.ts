@@ -23,6 +23,12 @@ const { breakingItems, generateDevBrief } = await import(
   "../agent/dev-brief/index.js"
 );
 const { buildThemeFeeds } = await import("../publisher/feed.js");
+const { cleanLine, isLowSignal, polish } = await import(
+  "../agent/dev-brief/clean.js"
+);
+const { localizeItems } = await import("../agent/dev-brief/localize.js");
+const { briefedUrls } = await import("../agent/dev-brief/novelty.js");
+type BriefItem = import("../agent/dev-brief/rank.js").BriefItem;
 
 afterAll(() => {
   getDb().close();
@@ -168,6 +174,8 @@ describe("generateDevBrief", () => {
     ],
     readme: async () => "```bash\npip install r\n```",
     rank: () => ({ stack: [], weights: new Map() }),
+    seen: () => new Set<string>(),
+    localize: async (items: BriefItem[]) => items,
   };
 
   it("builds every section and a numbered message", async () => {
@@ -266,6 +274,35 @@ describe("generateDevBrief", () => {
     expect(brief.message).toContain("8. 📋");
   });
 
+  it("skips what earlier briefs listed and repeats removals only when close", async () => {
+    const removal = article({
+      title: "Old model",
+      url: "https://x/removal",
+      tags: '["removal:2027-01-22"]',
+    });
+    const seen = new Set([removal.url, "https://x/old-tool"]);
+    const far = await generateDevBrief(new Date("2026-12-10T12:00:00Z"), {
+      ...deps,
+      breaking: () => [removal],
+      seen: () => seen,
+    });
+    expect(far.top.some((i) => i.section === "breaking")).toBe(false);
+    const close = breakingItems([removal], "2027-01-10", seen);
+    expect(close).toHaveLength(1);
+  });
+
+  it("prints the localized wording on the page and in Telegram", async () => {
+    const brief = await generateDevBrief(new Date("2026-11-22T12:00:00Z"), {
+      ...deps,
+      localize: async (items) =>
+        items.map((i) => ({ ...i, title: `PT ${i.title}` })),
+    });
+    expect(brief.message).toContain("PT Linked billing");
+    expect(brief.article.content).toContain("PT Linked billing");
+    // The model table keeps catalog names.
+    expect(brief.article.content).toContain("| Claude X |");
+  });
+
   it("still publishes when the model catalog is down", async () => {
     const brief = await generateDevBrief(new Date("2026-11-22T12:00:00Z"), {
       ...deps,
@@ -286,6 +323,133 @@ describe("generateDevBrief", () => {
         velocity: () => [],
       }),
     ).rejects.toThrow(/Nothing new/);
+  });
+});
+
+describe("brief hygiene", () => {
+  const brief = (over: Partial<BriefItem>): BriefItem => ({
+    section: "claude",
+    title: "v1.0.0",
+    url: "https://x/1",
+    line: "Adds a flag.",
+    source: "s",
+    strength: 0,
+    ...over,
+  });
+
+  it("names the product a bare version belongs to", () => {
+    const [item] = polish([
+      brief({ title: "v2.1.335", source: "Claude Code Releases" }),
+    ]);
+    expect(item.title).toBe("Claude Code: v2.1.335");
+  });
+
+  // Seen on 2026-12-11: "v0.2.190: PyPI: … pip install …" and "1.0.124-0".
+  it("drops releases that teach nothing and numeric pre-releases", () => {
+    expect(
+      isLowSignal(
+        brief({
+          line: "PyPI: https://pypi.org/project/x/0.2.190/ pip install x==0.2.190",
+        }),
+      ),
+    ).toBe(true);
+    expect(isLowSignal(brief({ title: "1.0.124-0" }))).toBe(true);
+    expect(
+      isLowSignal(brief({ line: "fix(patch): cherry-pick d2d10b9 to v0.72" })),
+    ).toBe(true);
+    expect(isLowSignal(brief({ title: "v2.1.335" }))).toBe(false);
+  });
+
+  it("turns HN stats into pt-BR counts and strips feed boilerplate", () => {
+    expect(
+      cleanLine(
+        brief({
+          title: "HN: Qwen-SVG",
+          line: "Qwen-SVG ⬆ 668 points 💬 92 comments by someone",
+        }),
+      ),
+    ).toBe("668 pontos · 92 comentários");
+    expect(
+      cleanLine(
+        brief({
+          line: "Alerts pause. The post Alerts pause appeared first on The GitHub Blog.",
+        }),
+      ),
+    ).toBe("Alerts pause.");
+    expect(cleanLine(brief({ line: "What's changed Added x" }))).toBe(
+      "Added x",
+    );
+    expect(cleanLine(brief({ line: "Comments" }))).toBe("");
+  });
+});
+
+describe("localizeItems", () => {
+  const items: BriefItem[] = [
+    {
+      section: "breaking",
+      title: "Até 22/01/2027: We announced the deprecation of claude-opus-4-5",
+      url: "https://x/1",
+      line: "Retirement on January 22, 2027. Migrate to Claude Opus 5.5.",
+      source: "s",
+      strength: 0,
+    },
+    {
+      section: "claude",
+      title: "Billing",
+      url: "https://x/2",
+      line: "Set billing_policy per request.",
+      source: "s",
+      strength: 0,
+    },
+  ];
+
+  it("rewrites in pt-BR and keeps the deadline prefix", async () => {
+    const [first] = await localizeItems(
+      async () =>
+        '{"1": {"titulo": "Claude: claude-opus-4-5 será desligado", "frase": "Migre para o Claude Opus 5.5 antes de 22/01/2027."}}',
+      items,
+    );
+    expect(first.title).toBe(
+      "Até 22/01/2027: Claude: claude-opus-4-5 será desligado",
+    );
+    expect(first.line).toBe(
+      "Migre para o Claude Opus 5.5 antes de 22/01/2027.",
+    );
+  });
+
+  it("keeps the source wording for invented ids, links or a failed call", async () => {
+    const invented = await localizeItems(
+      async () =>
+        '{"1": {"titulo": "Claude: claude-opus-4-6 será desligado", "frase": "Migre já para o modelo novo."}, "2": {"titulo": "Cobrança", "frase": "Veja https://evil.example agora."}}',
+      items,
+    );
+    expect(invented).toEqual(items);
+    const down = await localizeItems(async () => {
+      throw new Error("timeout");
+    }, items);
+    expect(down).toEqual(items);
+  });
+});
+
+describe("novelty", () => {
+  it("reads the URLs of the previous days' briefs only", () => {
+    const sql = getDb();
+    for (const [slug, date] of [
+      ["devbrief-2026-12-09", "2026-12-09"],
+      ["devbrief-2026-12-10", "2026-12-10"],
+    ]) {
+      sql
+        .prepare(
+          "INSERT INTO published_articles (slug, title, url, date, kind, period) VALUES (?, ?, ?, ?, 'report', 'devbrief')",
+        )
+        .run(slug, slug, `https://p/${slug}`, date);
+      sql
+        .prepare(
+          "INSERT INTO published_evidence (article_url, source_url, source_title, excerpt) VALUES (?, ?, 't', 'e')",
+        )
+        .run(`https://p/${slug}`, `https://src/${date}`);
+    }
+    expect([...briefedUrls("2026-12-10")]).toEqual(["https://src/2026-12-09"]);
   });
 });
 
