@@ -24,7 +24,7 @@ export const REQUIRED_SECTIONS = [
   "Exercício",
   "Armadilhas",
 ] as const;
-const MIN_EXECUTABLE = 2;
+export const MIN_EXECUTABLE = 2;
 const MATERIAL_CHARS = 12_000;
 const ATTEMPTS = 2;
 const FENCED = /```[\s\S]*?```/g;

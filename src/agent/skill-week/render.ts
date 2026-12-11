@@ -113,6 +113,7 @@ export function renderThermometer(topic: ThermometerTopic): string {
 export function renderDiscards(
   discarded: Discarded[],
   considered: number,
+  cut = 0,
 ): string {
   const counts = new Map<DiscardReason, number>();
   for (const { reason } of discarded) {
@@ -121,7 +122,8 @@ export function renderDiscards(
   const parts = [...counts.entries()]
     .sort((left, right) => right[1] - left[1])
     .map(([reason, count]) => `${count} ${DISCARD_LABELS[reason]}`);
-  return `_${considered} itens avaliados${parts.length ? `; descartados: ${parts.join(", ")}` : ""}._`;
+  const budget = cut > 0 ? `; ${cut} ficaram fora pelo limite de leitura` : "";
+  return `_${considered} itens avaliados${parts.length ? `; descartados: ${parts.join(", ")}` : ""}${budget}._`;
 }
 
 /** Top skill repositories by stars, straight from the crawler: no model involved. */

@@ -80,6 +80,7 @@ As variáveis vêm do ambiente ou de um `.env` na raiz (use `.env.example` como 
 | `LITELLM_API_KEY` | Não | `no-key` | Chave de API do LiteLLM |
 | `LITELLM_MODEL` | Não | `cloud/auto` | Modelo primário; `cloud/auto` é a cadeia do LiteLLM que decide o provider |
 | `READER_STACK` | Não | `typescript,nestjs,python,kubernetes,claude code,mcp` | Termos da sua stack, separados por vírgula: dão bônus no ranking do `DEV_BRIEF` e da `SKILL_WEEK` |
+| `DEV_BRIEF_TRANSLATE` | Não | `false` | `true` reescreve título e frase de cada item do `DEV_BRIEF` em pt-BR via LiteLLM (uma chamada por edição); sem resposta válida, o item mantém o texto da fonte. Exige as variáveis `LITELLM_*` no CronJob |
 | `SKILL_WEEK_MODEL` | Não | vazio | Modelo tentado primeiro na aula da `SKILL_WEEK`; vazio usa `LITELLM_MODEL` e os fallbacks |
 | `LITELLM_FALLBACK_MODELS` | Não | — | Modelos de fallback (diferentes do primário) separados por vírgula, usados se o primário falhar, estourar o tempo ou vier vazio. A cadeia do `cloud/auto` já roda no LiteLLM |
 | `LITELLM_MAX_OUTPUT_TOKENS` | Não | `12000` | Máximo de tokens de saída por requisição |

@@ -23,11 +23,15 @@ import {
 import { repoStars } from "../../knowledge/repo-stars.js";
 import type { Article } from "../../knowledge/store.js";
 import { db } from "../../knowledge/store.js";
+import { ask } from "../../utils/ai.js";
 import { addDays, localDayIso } from "../../utils/date.js";
 import { HTTP_LIMITS } from "../../utils/http-limits.js";
 import { log } from "../../utils/logger.js";
 import { plain } from "../skill-week/render.js";
 import type { GeneratedArticle } from "../types.js";
+import { polish } from "./clean.js";
+import { localizeItems, localizeSections } from "./localize.js";
+import { briefedUrls, REMINDER_DAYS } from "./novelty.js";
 import {
   type BriefItem,
   pickTop,
@@ -55,6 +59,12 @@ const CLAUDE_SOURCES = new Set([
   "Anthropic TypeScript SDK Releases",
   "Claude Agent SDK Releases",
 ]);
+/** API changes and the CLI first; SDK builds mostly mirror them a day later. */
+const CLAUDE_SDKS = new Set([
+  "Anthropic Python SDK Releases",
+  "Anthropic TypeScript SDK Releases",
+  "Claude Agent SDK Releases",
+]);
 const TOOL_SOURCES = new Set([MCP_REGISTRY_SOURCE, "GitHub Agent Skills"]);
 const PER_SECTION = 6;
 
@@ -65,6 +75,10 @@ export interface DevBriefDeps {
   velocity: (today: string) => RepoVelocity[];
   readme: (repo: string) => Promise<string>;
   rank: () => RankContext;
+  /** URLs earlier briefs already listed. */
+  seen: (today: string) => Set<string>;
+  /** pt-BR wording; identity when translation is off. */
+  localize: (items: BriefItem[]) => Promise<BriefItem[]>;
 }
 
 const defaultDeps: DevBriefDeps = {
@@ -86,12 +100,22 @@ const defaultDeps: DevBriefDeps = {
     stack: config.readerStack,
     weights: sourceWeights(feedbackStore.tallies()),
   }),
+  seen: briefedUrls,
+  localize: async (items) =>
+    config.devBriefTranslate ? localizeItems(ask, items) : items,
 };
 
-export function breakingItems(articles: Article[], today: string): BriefItem[] {
+/** A removal shows the day it is announced, then daily in its last 14 days. */
+export function breakingItems(
+  articles: Article[],
+  today: string,
+  seen: ReadonlySet<string> = new Set(),
+): BriefItem[] {
+  const reminder = addDays(today, REMINDER_DAYS);
   return articles
     .map((article) => ({ article, date: breakingDate(article.tags, today) }))
     .filter((row): row is { article: Article; date: string } => !!row.date)
+    .filter(({ article, date }) => !seen.has(article.url) || date <= reminder)
     .sort((a, b) => a.date.localeCompare(b.date))
     .map(({ article, date }) => {
       const [y, m, d] = date.split("-");
@@ -122,7 +146,10 @@ async function repoItems(
 
 /** One vendor or forum per slot before any repeats. */
 function spread(section: Section, items: BriefItem[]): BriefItem[] {
-  if (section === "changelogs") return spreadBy(items, (item) => item.source);
+  // One product per slot first: five SDK builds once buried the API notes.
+  if (section === "changelogs" || section === "claude") {
+    return spreadBy(items, (item) => item.source);
+  }
   if (section === "community") {
     return spreadBy(items, (item) => {
       const place = communityPlace(item.source) ?? "";
@@ -145,6 +172,7 @@ export async function generateDevBrief(
   const today = localDayIso(now);
   const ctx = deps.rank();
   const recent = deps.recent();
+  const seen = deps.seen(today);
   let cards: ModelCard[] = [];
   try {
     cards = recentMajorModels(await deps.catalog(), now, 2).map(modelCard);
@@ -153,7 +181,7 @@ export async function generateDevBrief(
     log.warn(`Dev brief models skipped: ${(err as Error).message}`);
   }
   const raw = new Map<Section, BriefItem[]>([
-    ["breaking", breakingItems(deps.breaking(), today)],
+    ["breaking", breakingItems(deps.breaking(), today, seen)],
     [
       "claude",
       recent
@@ -185,10 +213,23 @@ export async function generateDevBrief(
   ]);
   const sections = new Map<Section, BriefItem[]>();
   for (const [section, items] of raw) {
+    if (section === "models") {
+      sections.set(section, items.slice(0, PER_SECTION));
+      continue;
+    }
+    // Breaking did its own repeat check; the rest show once a week at most.
+    const fresh = polish(
+      section === "breaking" ? items : items.filter((i) => !seen.has(i.url)),
+    );
     // Breaking stays in date order: the nearest removal is the most urgent.
-    const sorted = section === "breaking" ? items : sortSection(items, ctx);
+    let sorted = section === "breaking" ? fresh : sortSection(fresh, ctx);
+    if (section === "claude") {
+      const sdk = (item: BriefItem) => (CLAUDE_SDKS.has(item.source) ? 1 : 0);
+      sorted = [...sorted].sort((a, b) => sdk(a) - sdk(b));
+    }
     sections.set(section, spread(section, sorted).slice(0, PER_SECTION));
   }
+  await localizeSections(sections, deps.localize);
   const top = pickTop(sections);
   if (top.length === 0) throw new Error("Nothing new for the dev brief");
 

@@ -236,6 +236,8 @@ export function loadConfig(env: Env = process.env, validatePublishing = true) {
     readerStack: stackList(
       env.READER_STACK ?? "typescript,nestjs,python,kubernetes,claude code,mcp",
     ),
+    // Off by default: the brief stays model-free unless its cron has LiteLLM.
+    devBriefTranslate: env.DEV_BRIEF_TRANSLATE?.trim().toLowerCase() === "true",
     dbPath: env.DB_PATH ?? join(process.cwd(), "data", "knowledge.db"),
     searxngUrl: validUrl(
       env,
