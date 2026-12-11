@@ -43,7 +43,7 @@ const NEWS_BUCKETS = new Set([
 ]);
 /** Tagged pre-releases, and numeric ones like "1.0.124-0" that npm treats the same. */
 export const PRERELEASE =
-  /-(rc|alpha|beta|nightly|canary|preview|dev)\b\.?\d*|\d+\.\d+\.\d+-\d+\b/i;
+  /-(rc|alpha|beta|nightly|canary|preview|dev)\b\.?\d*|\bv?\d+\.\d+\.\d+-\d+$/i;
 const BUSINESS =
   /\b(funding|raises?|raised|valuation|billion|bilh(ão|ões)|ipo|acquisition|acquires?|lawsuit|processo|ceo|resigns?|layoffs?|stock|ações)\b/i;
 const HARNESSES =

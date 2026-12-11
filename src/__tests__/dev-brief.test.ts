@@ -349,13 +349,51 @@ describe("brief hygiene", () => {
     expect(
       isLowSignal(
         brief({
+          source: "Claude Agent SDK Releases",
           line: "PyPI: https://pypi.org/project/x/0.2.190/ pip install x==0.2.190",
         }),
       ),
     ).toBe(true);
-    expect(isLowSignal(brief({ title: "1.0.124-0" }))).toBe(true);
     expect(
-      isLowSignal(brief({ line: "fix(patch): cherry-pick d2d10b9 to v0.72" })),
+      isLowSignal(
+        brief({ title: "1.0.124-0", source: "Copilot CLI Releases" }),
+      ),
+    ).toBe(true);
+    expect(
+      isLowSignal(
+        brief({
+          source: "Claude Code Releases",
+          line: "What's changed Chores: bump deps",
+        }),
+      ),
+    ).toBe(false);
+    expect(
+      polish([
+        brief({
+          source: "Claude Code Releases",
+          line: "What's changed Chores: bump deps",
+        }),
+      ]),
+    ).toEqual([]);
+    // News and forum titles are not release tags.
+    expect(
+      isLowSignal(brief({ title: "anthropic-beta header now required" })),
+    ).toBe(false);
+    expect(
+      isLowSignal(
+        brief({
+          title: "Show HN: git cherry-pick explained",
+          line: "git cherry-pick explained",
+        }),
+      ),
+    ).toBe(false);
+    expect(
+      isLowSignal(
+        brief({
+          source: "Gemini CLI Releases",
+          line: "fix(patch): cherry-pick d2d10b9 to v0.72",
+        }),
+      ),
     ).toBe(true);
     expect(isLowSignal(brief({ title: "v2.1.335" }))).toBe(false);
   });

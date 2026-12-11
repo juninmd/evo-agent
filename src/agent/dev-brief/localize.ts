@@ -59,7 +59,8 @@ export async function localizeItems(
     const json = extractJsonObject(
       await ask(material, LOCALIZE_SYSTEM_PROMPT, { maxOutputTokens: 6000 }),
     );
-    parsed = json ? JSON.parse(json) : {};
+    const value: unknown = json ? JSON.parse(json) : null;
+    if (value && typeof value === "object") parsed = value as typeof parsed;
   } catch (err) {
     log.warn(
       `Dev brief kept the source wording: ${err instanceof Error ? err.message : String(err)}`,

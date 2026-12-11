@@ -105,7 +105,7 @@ const defaultDeps: DevBriefDeps = {
     config.devBriefTranslate ? localizeItems(ask, items) : items,
 };
 
-/** A removal shows the day it is announced, then again once it is close. */
+/** A removal shows the day it is announced, then daily in its last 14 days. */
 export function breakingItems(
   articles: Article[],
   today: string,
