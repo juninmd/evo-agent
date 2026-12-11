@@ -17,9 +17,13 @@ const { codeBlocks, commandLines, isAnchored, isSpanAnchored, artifactLinks } =
   await import("../agent/skill-week/artifacts.js");
 const { link, nestHeadings } = await import("../agent/skill-week/render.js");
 const { scoreArticles } = await import("../agent/skill-week/scoring.js");
-const { assignTiers, thermometerTopics } = await import(
-  "../agent/skill-week/tiers.js"
-);
+const {
+  assignTiers,
+  MAX_TRY,
+  READING_BUDGET_MINUTES,
+  readingMinutes,
+  thermometerTopics,
+} = await import("../agent/skill-week/tiers.js");
 const { validateTutorial } = await import("../agent/skill-week/tutorial.js");
 const { generateSkillWeek } = await import("../agent/skill-week/index.js");
 type Article = import("../knowledge/store.js").Article;
@@ -189,11 +193,39 @@ describe("tiers", () => {
     expect(tiers.try).toEqual([community]);
   });
 
-  it("demotes the lowest cards instead of cutting when over budget", () => {
+  it("demotes the lowest cards to one-liners before cutting anything", () => {
     const cards = [6, 5, 5, 5].map((score) => scored(score));
     const tiers = assignTiers(cards, [], 2);
     expect(tiers.try.map((item) => item.score)).toEqual([6, 5]);
-    expect(tiers.know.map((item) => item.score)).toEqual([5, 5]);
+    expect(tiers.know.map((item) => item.score)).toEqual([5]);
+    expect(tiers.cut).toBe(1);
+  });
+
+  // 2026-12-05 shipped 356 one-liners (66 min) under a 12-minute budget.
+  it("keeps a heavy week inside the reading budget and counts what it cut", () => {
+    const items = Array.from({ length: 356 }, (_, i) =>
+      scored(3 + (i % 5), { executable: false, layer: "choose" }),
+    );
+    const tiers = assignTiers(items, []);
+    expect(readingMinutes(tiers)).toBeLessThanOrEqual(READING_BUDGET_MINUTES);
+    expect(tiers.know.length + tiers.cut).toBe(356);
+    expect(tiers.know.every((item) => item.score >= 6)).toBe(true);
+  });
+
+  it("caps the cards and keeps the overflow as one-liners", () => {
+    const tiers = assignTiers(
+      Array.from({ length: MAX_TRY + 3 }, () => scored(6)),
+      [],
+    );
+    expect(tiers.try).toHaveLength(MAX_TRY);
+    expect(tiers.know).toHaveLength(3);
+  });
+
+  it("never offers the lesson a source with too little code to copy", () => {
+    const oneCommand = scored(9, {
+      article: article({ body: "Run `/login` again." }),
+    });
+    expect(assignTiers([oneCommand], []).learn).toBeNull();
   });
 
   it("needs two posts before a debate becomes a topic", () => {
@@ -336,6 +368,24 @@ describe("generateSkillWeek", () => {
     expect(edition.content).not.toContain("## Aprenda");
     expect(edition.title).toBe("Laboratório da semana — 21/11/2026");
     expect(edition.content).toContain("## Experimente");
+  });
+
+  it("offers the next source when the first lesson fails the gate", async () => {
+    const second = article({ title: "Stop hooks guide for subagents" });
+    const offered: string[] = [];
+    const edition = await generateSkillWeek(now, {
+      load: () => [article({}), second],
+      recentTopics: () => [],
+      placar: async () => "",
+      ask: async (prompt, system) => {
+        if (!system?.includes("aula prática")) return "{}";
+        const url = prompt.match(/^URL: (\S+)$/m)?.[1] ?? "";
+        if (!offered.includes(url)) offered.push(url);
+        return offered.length === 1 ? "sem código" : lesson(url);
+      },
+    });
+    expect(offered).toHaveLength(2);
+    expect(edition.content).toContain("## Aprenda");
   });
 
   it("refuses to publish a week with nothing vetted", async () => {

@@ -48,8 +48,13 @@ export function commandLines(markdown: string): string[] {
   return [...new Set([...lines, ...inline])];
 }
 
+/** Code blocks plus command lines: what a lesson can copy from the source. */
+export function executableUnits(markdown: string): number {
+  return codeBlocks(markdown).length + commandLines(markdown).length;
+}
+
 export function hasExecutable(markdown: string): boolean {
-  return codeBlocks(markdown).length > 0 || commandLines(markdown).length > 0;
+  return executableUnits(markdown) > 0;
 }
 
 export function isMeasurable(text: string): boolean {

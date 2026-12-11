@@ -21,6 +21,8 @@ import { type Ask, writeTutorial } from "./tutorial.js";
 export const SKILL_WEEK_WINDOW_DAYS = 7;
 /** A topic taught inside this window is not "new to the reader". */
 export const NOVELTY_WINDOW_DAYS = 60;
+/** Sources offered to the lesson gate before the edition ships without one. */
+export const LESSON_CANDIDATES = 3;
 
 export interface SkillWeekDeps {
   load: () => Article[];
@@ -82,22 +84,26 @@ export async function generateSkillWeek(
     recentTopics: deps.recentTopics(),
     ...deps.preferences?.(),
   });
-  const tiers = assignTiers(items, articles);
-
+  // A rejected source frees the slot for the next candidate, a few times at most.
+  const rejected = new Set<string>();
+  let tiers = assignTiers(items, articles);
   let lesson: string | null = null;
-  if (tiers.learn) {
+  while (tiers.learn && !lesson && rejected.size < LESSON_CANDIDATES) {
+    const candidate = tiers.learn;
     try {
-      lesson = await writeTutorial(deps.ask, tiers.learn, deps.model);
+      lesson = await writeTutorial(deps.ask, candidate, deps.model);
     } catch (err) {
       log.warn(`Skill week lesson failed: ${(err as Error).message}`);
     }
     if (!lesson) {
       // The source is still worth trying; it just did not survive the gate.
-      log.warn(`Lesson rejected by the gate: ${tiers.learn.article.url}`);
-      tiers.try.unshift(tiers.learn);
-      tiers.learn = null;
+      log.warn(`Lesson rejected by the gate: ${candidate.article.url}`);
+      rejected.add(candidate.article.url);
+      tiers = assignTiers(items, articles, undefined, rejected);
     }
   }
+  // No lesson: its reading minutes go back to the cards and one-liners.
+  if (!lesson) tiers = assignTiers(items, articles, undefined, rejected, false);
   const published = cited([
     ...(tiers.learn ? [tiers.learn] : []),
     ...tiers.try,
@@ -121,7 +127,7 @@ export async function generateSkillWeek(
       lesson,
       lines,
       placar,
-      discards: renderDiscards(discarded, articles.length),
+      discards: renderDiscards(discarded, articles.length, tiers.cut),
     }),
   );
 
@@ -151,6 +157,7 @@ export async function generateSkillWeek(
         try: tiers.try.length,
         know: tiers.know.length,
         thermometer: tiers.thermometer.length,
+        cut: tiers.cut,
       },
       primarySources: published.filter((item) => item.layer === "teach").length,
     },
