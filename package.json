@@ -21,14 +21,14 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.116",
+    "@ai-sdk/openai": "^4.0.136",
     "@juninmd/digest-kit": "^0.6.0",
     "@octokit/rest": "^22.0.1",
-    "ai": "^7.0.171",
-    "axios": "^1.21.1",
-    "better-sqlite3": "^13.1.1",
-    "node-cron": "^4.2.1",
-    "playwright": "^1.65.0",
+    "ai": "^7.1.7",
+    "axios": "^1.22.0",
+    "better-sqlite3": "^13.2.0",
+    "node-cron": "^4.6.0",
+    "playwright": "^1.66.0",
     "playwright-extra": "^4.3.6",
     "puppeteer-extra-plugin-stealth": "2.11.2",
     "rss-parser": "^3.13.0",
@@ -36,16 +36,16 @@
   },
   "overrides": {
     "rimraf": {
-      "glob": "^14.0.9"
+      "glob": "^15.0.5"
     }
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.7",
+    "@biomejs/biome": "^2.6.11",
     "@types/better-sqlite3": "^9.6.0",
-    "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^5.1.0",
-    "tsx": "^4.23.15",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }

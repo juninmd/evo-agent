@@ -29,11 +29,7 @@ export interface Discarded {
 }
 
 export type DiscardReason =
-  | "prerelease"
-  | "business"
-  | "no-artifact"
-  | "duplicate"
-  | "thin";
+  "prerelease" | "business" | "no-artifact" | "duplicate" | "thin";
 
 const NEWS_BUCKETS = new Set([
   "google-news",

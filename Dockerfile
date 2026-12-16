@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/playwright:v1.65.0-noble AS builder
+FROM mcr.microsoft.com/playwright:v1.66.0-noble AS builder
 WORKDIR /app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential python3 \

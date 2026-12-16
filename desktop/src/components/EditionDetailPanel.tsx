@@ -9,8 +9,8 @@ import { useEffect, useState } from "react";
 import { api, errText } from "../lib/api";
 import { formatCount, formatFullDateTime, metricNumber } from "../lib/format";
 import {
-  type MessageKey,
   editionKindLabel,
+  type MessageKey,
   notificationLabel,
   t,
 } from "../lib/i18n";

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  TABS,
-  type TabId,
   isTabId,
   nextTabIndex,
   panelId,
+  TABS,
+  type TabId,
   tabId,
 } from "./tabs";
 
