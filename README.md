@@ -50,7 +50,7 @@ flowchart TD
 
 ## Requisitos
 
-- Node.js 22 ou superior (a CI usa 22; o Dockerfile usa a imagem `mcr.microsoft.com/playwright:v1.60.0-noble`)
+- Node.js 22 ou superior (a CI usa 22; o Dockerfile compila na imagem `mcr.microsoft.com/playwright` e roda em `ubuntu:24.04` só com o `chromium-headless-shell`)
 - npm (o repositório usa `package-lock.json`)
 - Toolchain nativa para compilar `better-sqlite3` (compilador C/C++ e Python 3), caso não haja binário pré-compilado para a plataforma
 - Opcional, só para o console desktop: Rust estável e as dependências do Tauri 2 (ver [`desktop/README.md`](desktop/README.md))
