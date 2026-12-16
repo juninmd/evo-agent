@@ -5,7 +5,19 @@
   <subtitle>Artigos e relatorios tecnicos gerados por um agente auto-aprimorante.</subtitle>
   <link rel="self" type="application/atom+xml" href="https://juninmd.github.io/evo-agent/feeds/claude.xml"/>
   <link rel="alternate" href="https://juninmd.github.io/evo-agent/"/>
-  <updated>2026-12-15T00:00:00Z</updated>
+  <updated>2026-12-16T00:00:00Z</updated>
+  <entry>
+    <id>https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-16-devbrief-2026-12-16</id>
+    <title>Radar dev 16/12/2026</title>
+    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-16-devbrief-2026-12-16"/>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary type="text">5 destaques: Até 22/01/2027: We announced the…; API tracing now covers the requests and…; API tracing now covers compactions in…; Google: Lyria 4; MCP: Nace.</summary>
+    <category term="claude"/>
+    <category term="modelos"/>
+    <category term="repos"/>
+    <category term="ferramentas"/>
+    <category term="radar-dev"/>
+  </entry>
   <entry>
     <id>https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-15-devbrief-2026-12-15</id>
     <title>Radar dev 15/12/2026</title>
@@ -526,21 +538,5 @@
     <category term="opencode"/>
     <category term="boas-praticas"/>
     <category term="dicas"/>
-  </entry>
-  <entry>
-    <id>https://juninmd.github.io/evo-agent/articles/2026-10-20-litellm-implementa-assinatura-de-imagens-docker-e-claude-code-expande-sandbox-li</id>
-    <title>LiteLLM implementa assinatura de imagens Docker e Claude Code expande sandbox Linux</title>
-    <link rel="alternate" href="https://juninmd.github.io/evo-agent/articles/2026-10-20-litellm-implementa-assinatura-de-imagens-docker-e-claude-code-expande-sandbox-li"/>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <summary type="text">LiteLLM adota verificação via cosign para garantir a integridade de runtimes. Relatos de usuários apontam instabilidades de uso no Codex e testes A/B do Fable 5.5.</summary>
-    <category term="litellm"/>
-    <category term="claude-code"/>
-    <category term="copilot-cli"/>
-    <category term="reddit"/>
-    <category term="llm-framework"/>
-    <category term="anthropic"/>
-    <category term="copilot"/>
-    <category term="coding-agent"/>
-    <category term="claudecode"/>
   </entry>
 </feed>
