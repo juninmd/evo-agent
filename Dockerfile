@@ -9,15 +9,30 @@ COPY tsconfig.json biome.json ./
 COPY src/ ./src/
 RUN npm run build && npm prune --omit=dev
 
-FROM mcr.microsoft.com/playwright:v1.65.0-noble
+# Só o chromium-headless-shell (o crawler usa chromium.launch({ headless: true })).
+# A imagem do Playwright traz chromium, firefox, webkit e as libs dos três (~3,6GB).
+FROM builder AS browsers
+RUN mkdir -p /out && cp -a /ms-playwright/chromium_headless_shell-* /out/
+
+FROM ubuntu:24.04
 # The crons and the daily-edition day key are both BRT wall time; the base
 # image defaults to UTC, which shifted the 22h sweep into the next local day.
-ENV TZ=America/Sao_Paulo
+ENV TZ=America/Sao_Paulo \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
 WORKDIR /app
+COPY --from=builder /usr/bin/node /usr/bin/node
 COPY package*.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
-RUN mkdir -p /app/data
+COPY --from=browsers /out /ms-playwright
+# libatomic1 (node), tzdata (TZ acima), ca-certificates e as libs só do headless shell.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libatomic1 tzdata ca-certificates \
+    && node node_modules/playwright/cli.js install-deps chromium-headless-shell \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /app/data
 VOLUME ["/app/data"]
 CMD ["node", "dist/index.js"]
 
