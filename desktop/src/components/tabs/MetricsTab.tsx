@@ -16,9 +16,9 @@ import {
   MONO,
   ROW,
   TH,
-  THEAD,
   TH_LAST,
   TH_NUM,
+  THEAD,
 } from "../table";
 
 const WINDOWS = [6, 24, 48, 168, 720];

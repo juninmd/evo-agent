@@ -14,13 +14,13 @@ import SourcesTab from "./components/tabs/SourcesTab";
 import { api, errText } from "./lib/api";
 import { attentionFor } from "./lib/attention";
 import { t } from "./lib/i18n";
-import { type TabId, panelId } from "./lib/tabs";
+import { panelId, type TabId } from "./lib/tabs";
 import {
-  type ThemeId,
   applyTheme,
   followSystemTheme,
   loadTheme,
   nextTheme,
+  type ThemeId,
 } from "./lib/theme";
 import type { SettingsView } from "./lib/types";
 import { usePoll } from "./lib/usePoll";
