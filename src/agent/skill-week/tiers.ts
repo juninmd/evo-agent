@@ -1,4 +1,5 @@
 import type { Article } from "../../knowledge/store.js";
+import { pushGrouped } from "../../utils/group.js";
 import { isCommunitySignal } from "../curation.js";
 import { executableUnits } from "./artifacts.js";
 import type { ScoredItem } from "./scoring.js";
@@ -69,7 +70,7 @@ export function thermometerTopics(articles: Article[]): ThermometerTopic[] {
   for (const article of articles.filter(isCommunitySignal)) {
     const topic = TOPICS.find(([, pattern]) => pattern.test(article.title));
     if (!topic) continue;
-    buckets.set(topic[0], [...(buckets.get(topic[0]) ?? []), article]);
+    pushGrouped(buckets, topic[0], article);
   }
   return [...buckets.entries()]
     .filter(([, posts]) => posts.length >= MIN_TOPIC_POSTS)

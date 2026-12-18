@@ -1,5 +1,6 @@
 import axios from "axios";
 import { repoStars, type StarSnapshot } from "../knowledge/repo-stars.js";
+import { pushGrouped } from "../utils/group.js";
 import { HTTP_LIMITS } from "../utils/http-limits.js";
 import { log } from "../utils/logger.js";
 
@@ -50,7 +51,7 @@ export function rankVelocity(
   for (const row of snapshots) {
     if (!FULL_NAME.test(row.repo)) continue;
     if (dayDiff(row.day, today) > VELOCITY_WINDOW_DAYS) continue;
-    byRepo.set(row.repo, [...(byRepo.get(row.repo) ?? []), row]);
+    pushGrouped(byRepo, row.repo, row);
   }
   const ranked: RepoVelocity[] = [];
   for (const [repo, rows] of byRepo) {

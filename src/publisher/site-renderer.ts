@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { EBOOK_SLUG, type EbookResult } from "../agent/ebook.js";
 import type { GeneratedArticle } from "../agent/writer.js";
 import { escapeHtml } from "../utils/escape.js";
+import { pushGrouped } from "../utils/group.js";
 import { publicTags } from "./public-tags.js";
 import { buildSiteCss } from "./styles/index.js";
 
@@ -124,8 +125,7 @@ function formatMonth(date: string): string {
 function groupByYearMonth(items: PublishedItem[]) {
   const groups = new Map<string, PublishedItem[]>();
   for (const item of items) {
-    const key = item.date.slice(0, 7);
-    groups.set(key, [...(groups.get(key) ?? []), item]);
+    pushGrouped(groups, item.date.slice(0, 7), item);
   }
   return [...groups.entries()].sort((a, b) => b[0].localeCompare(a[0]));
 }
