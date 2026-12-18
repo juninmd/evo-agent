@@ -3,7 +3,6 @@ import {
   assertValidArticle,
   editorialQualityScore,
 } from "./agent/article-validation.js";
-import { isPrimarySource } from "./agent/curation.js";
 import { generateDevTips } from "./agent/dev-tips.js";
 import { refineEbook } from "./agent/ebook.js";
 import { runImprovementCycle } from "./agent/improver.js";

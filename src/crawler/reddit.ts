@@ -1,6 +1,5 @@
 import axios, { type AxiosError } from "axios";
 import Parser from "rss-parser";
-import { config } from "../config.js";
 import { db } from "../knowledge/store.js";
 import { HTTP_LIMITS } from "../utils/http-limits.js";
 import { log } from "../utils/logger.js";
