@@ -7,6 +7,18 @@
   <link rel="alternate" href="https://juninmd.github.io/evo-agent/"/>
   <updated>2026-12-19T00:00:00Z</updated>
   <entry>
+    <id>https://juninmd.github.io/evo-agent/reports/skillweek-2026-12-19-skillweek-2026-12-19</id>
+    <title>Laboratório da semana — 19/12/2026</title>
+    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/skillweek-2026-12-19-skillweek-2026-12-19"/>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <summary type="text">398 itens verificados para experimentar nesta semana.</summary>
+    <category term="skills"/>
+    <category term="agentes"/>
+    <category term="harness"/>
+    <category term="laboratorio"/>
+    <category term="pratica"/>
+  </entry>
+  <entry>
     <id>https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-19-devbrief-2026-12-19</id>
     <title>Radar dev 19/12/2026</title>
     <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-19-devbrief-2026-12-19"/>
@@ -517,15 +529,5 @@
     <category term="vendors"/>
     <category term="papers"/>
     <category term="community"/>
-  </entry>
-  <entry>
-    <id>https://juninmd.github.io/evo-agent/reports/techlead-2026-11-16-techlead-2026-11-16</id>
-    <title>Radar Techlead — 16/11/2026</title>
-    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/techlead-2026-11-16-techlead-2026-11-16"/>
-    <updated>2026-11-16T00:00:00Z</updated>
-    <summary type="text">5 leituras da semana sobre o stack e liderança.</summary>
-    <category term="techlead"/>
-    <category term="stack"/>
-    <category term="lideranca"/>
   </entry>
 </feed>
