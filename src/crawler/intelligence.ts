@@ -1,9 +1,5 @@
 import axios from "axios";
-import {
-  db,
-  type IntelligenceModelRecord,
-  type IntelligenceSnapshot,
-} from "../knowledge/store.js";
+import { db, type IntelligenceModelRecord } from "../knowledge/store.js";
 import { localDayIso } from "../utils/date.js";
 import { HTTP_LIMITS } from "../utils/http-limits.js";
 import { log } from "../utils/logger.js";

@@ -139,35 +139,6 @@ interface FeedSource {
   html?: { hrefPrefix: string; baseUrl: string; excludePrefix?: string };
 }
 
-interface RedditComment {
-  body: string;
-  score: number;
-  depth: number;
-}
-
-interface RedditCommentNode {
-  kind?: string;
-  data?: {
-    body?: string;
-    score?: number;
-    author?: string;
-    replies?: string | RedditListing;
-  };
-}
-
-interface RedditListing {
-  data?: {
-    children?: RedditCommentNode[];
-  };
-}
-
-interface RedditPostCandidate {
-  subreddit: string;
-  title: string;
-  url: string;
-  summary: string;
-}
-
 /**
  * "Crawler failed for Google Research: " nao diz nada. Um erro sem mensagem
  * ainda carrega status HTTP, codigo e tipo; e o que permite agir depois.
@@ -214,34 +185,6 @@ export function describeCrawlerError(err: unknown): string {
   return text === "" ? "falha sem detalhe" : text;
 }
 
-function isV2exAiRelevant(title: string): boolean {
-  const lower = title.toLowerCase();
-  const keywords = [
-    "ai",
-    "agent",
-    "claude",
-    "codex",
-    "copilot",
-    "gpt",
-    "llm",
-    "mimo",
-    "模型",
-    "智能体",
-    "deepseek",
-    "gemini",
-    "opus",
-    "qwen",
-    "cursor",
-    "litellm",
-    "vibecoding",
-    "vibe coding",
-    "向量",
-    "脱敏",
-    "屎山",
-  ];
-  return keywords.some((kw) => lower.includes(kw));
-}
-
 const V2EX_AI_KEYWORDS = [
   "ai",
   "agent",
@@ -265,6 +208,11 @@ const V2EX_AI_KEYWORDS = [
   "脱敏",
   "屎山",
 ];
+
+function isV2exAiRelevant(title: string): boolean {
+  const lower = title.toLowerCase();
+  return V2EX_AI_KEYWORDS.some((kw) => lower.includes(kw));
+}
 
 const DEFAULT_SOURCES: FeedSource[] = [
   // Grandes empresas de IA
@@ -839,7 +787,7 @@ async function fetchWithPlaywright(url: string): Promise<string> {
 
       const content = await page.evaluate(() => {
         const pre = document.querySelector("pre");
-        if (pre) return pre.innerText;
+        if (pre) return pre.textContent ?? "";
 
         const webkitXml = document.querySelector(
           "#webkit-xml-viewer-source-xml",

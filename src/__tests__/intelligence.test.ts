@@ -14,7 +14,6 @@ import {
 } from "../crawler/intelligence.js";
 import {
   db,
-  getDb,
   type IntelligenceModelRecord,
   migrate,
 } from "../knowledge/store.js";
