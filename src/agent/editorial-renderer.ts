@@ -1,4 +1,5 @@
 import type { Article } from "../knowledge/store.js";
+import { pushGrouped } from "../utils/group.js";
 import {
   isCommunitySignal,
   isPrimarySource,
@@ -133,7 +134,7 @@ export function renderEditorialDraft(
       `*${markdownLink(`Fonte: ${displayTitle(article)}`, article.url)} · ${markdownText(sourceLabel(article))}*`,
     ].join("\n");
     const theme = editorialTheme(article);
-    sections.set(theme, [...(sections.get(theme) ?? []), item]);
+    pushGrouped(sections, theme, item);
   }
 
   const themed = [...sections.entries()].map(([theme, items]) =>
@@ -218,7 +219,7 @@ export function groupBySourceType(articles: Article[]): Map<string, Article[]> {
                 : bucket === "websearch"
                   ? "Web Search"
                   : sourceTopic(article.source);
-    groups.set(label, [...(groups.get(label) ?? []), article]);
+    pushGrouped(groups, label, article);
   }
   return groups;
 }

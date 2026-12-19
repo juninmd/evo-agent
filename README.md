@@ -1,6 +1,6 @@
 # evo-agent
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.0-blue)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/Node-22%2B-green)](https://nodejs.org/)
 [![Biome](https://img.shields.io/badge/Lint-Biome-60a5fa)](https://biomejs.dev/)
 
@@ -26,6 +26,8 @@ flowchart TD
     Writer -->|markdown content| Publisher[GitHub Pages Publisher]
     Publisher -->|Jekyll assets, markdown| GH[gh-pages branch]
     Publisher -->|published URL| Notifier[Telegram Notifier]
+    SQLite -->|read-only| API[REST API]
+    API --> Console[Console desktop Tauri]
 ```
 
 ## Funcionalidades
@@ -180,7 +182,7 @@ cd desktop && npm install && npm run tauri dev
 
 ![Console desktop, visão geral](docs/prints/console-visao-geral.png)
 
-Os prints em [`docs/prints/`](docs/prints/) são regenerados pelo `npm run e2e` do `desktop/`; esta captura não foi refeita nesta atualização de documentação.
+Os prints em [`docs/prints/`](docs/prints/) são regenerados pelo `npm run e2e` do `desktop/`.
 
 Veja [`desktop/README.md`](desktop/README.md) para o app e [`docs/API.md`](docs/API.md) para o contrato REST.
 
