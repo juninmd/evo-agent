@@ -1,5 +1,7 @@
-node_modules/
+node_modules
 dist/
+knowledge/docs/.vitepress/cache/
+knowledge/docs/.vitepress/dist/
 .env
 .DS_Store
 *.log
