@@ -2,8 +2,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    // desktop/ tem pacote e runner proprios; seus *.spec.ts sao do Playwright.
-    exclude: ["dist/**", "node_modules/**", "desktop/**"],
+    // desktop/ tem pacote e runner proprios; knowledge/ tem runner do VitePress.
+    exclude: ["dist/**", "node_modules/**", "desktop/**", "knowledge/**"],
     setupFiles: ["src/__tests__/setup/isolate-db.ts"],
     coverage: {
       provider: "v8",
