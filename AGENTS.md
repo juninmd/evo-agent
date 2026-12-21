@@ -79,6 +79,7 @@ cd desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets --locked
 - `test`: lint, build, `npm test`, `benchmark:editorial`, `test:coverage`, `npm audit --omit=dev --audit-level=moderate`.
 - `desktop`: lint, test, build, `npm run e2e`; `npm audit` is non-blocking.
 - `desktop-rust`: `cargo fmt --check`, clippy with `-D warnings`, `cargo test --locked`.
+- `docker`: builds the agent image on every PR and smoke-tests node, native `better-sqlite3` and a headless Chromium launch inside it (`docker.yml` only builds on `main`).
 - `gitleaks`: full-history secret scan.
 - `docker.yml` and `security.yml` call `juninmd/base-actions` reusable workflows.
 - `src/__tests__/docs-drift.test.ts` fails if README.md lacks an env var read by `src/` or a `RUN_MODE` row.

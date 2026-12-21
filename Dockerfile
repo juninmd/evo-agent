@@ -8,6 +8,9 @@ RUN npm ci
 COPY tsconfig.json biome.json ./
 COPY src/ ./src/
 RUN npm run build && npm prune --omit=dev
+# The Playwright image moved node from /usr/bin to /usr/local/bin in 1.66;
+# resolve it here so the runtime stage never hardcodes the base image layout.
+RUN cp "$(readlink -f "$(command -v node)")" /tmp/node
 
 # Só o chromium-headless-shell (o crawler usa chromium.launch({ headless: true })).
 # A imagem do Playwright traz chromium, firefox, webkit e as libs dos três (~3,6GB).
@@ -22,7 +25,7 @@ ENV TZ=America/Sao_Paulo \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 WORKDIR /app
-COPY --from=builder /usr/bin/node /usr/bin/node
+COPY --from=builder /tmp/node /usr/bin/node
 COPY package*.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
