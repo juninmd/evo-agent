@@ -549,6 +549,7 @@ Os artigos ficam em `https://<GITHUB_OWNER>.github.io/<GITHUB_REPO>/` com:
 | `ci.yml` | `test` | Node 22: `npm ci --legacy-peer-deps`, lint (Biome), build, `npm test`, `benchmark:editorial`, `test:coverage` e `npm audit --omit=dev --audit-level=moderate` |
 | `ci.yml` | `desktop` | Em `desktop/`: lint (`tsc --noEmit` + Biome), `npm test`, build, `npm run e2e` (Playwright) e `npm audit` (não bloqueante) |
 | `ci.yml` | `desktop-rust` | Em `desktop/src-tauri`: `cargo fmt --check`, `cargo clippy -D warnings` e `cargo test --locked` |
+| `ci.yml` | `docker` | Constrói a imagem do agente no pull request e roda smoke dentro dela: `node --version`, `better-sqlite3` nativo e lançamento do Chromium headless |
 | `ci.yml` | `gitleaks` | Varredura de segredos no histórico completo |
 | `docker.yml` | build | Constrói e publica `ghcr.io/juninmd/evo-agent` pelo workflow reutilizável `juninmd/base-actions` (push na `main`) |
 | `security.yml` | scan | Scan de segurança pelo workflow reutilizável `juninmd/base-actions` (push na `main` e cron semanal) |

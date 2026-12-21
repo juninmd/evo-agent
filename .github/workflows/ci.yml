@@ -30,6 +30,21 @@ jobs:
       - run: npm run test:coverage
       - run: npm audit --omit=dev --audit-level=moderate
 
+  # docker.yml only builds on main, so a broken image used to surface after merge.
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t evo-agent:ci .
+      - name: Smoke (node, native sqlite, headless Chromium)
+        run: |
+          docker run --rm evo-agent:ci sh -ec '
+            node --version
+            node -e "require(\"better-sqlite3\")(\":memory:\").prepare(\"select 1\").get()"
+            node -e "import(\"playwright\").then((p) => p.chromium.launch({ headless: true })).then((b) => b.close())"
+          '
+
   desktop:
     # ubuntu-latest virou 26.04, que o Playwright 1.60 ainda nao suporta
     # ("does not support chromium on ubuntu26.04-x64"). Pinar 24.04.
