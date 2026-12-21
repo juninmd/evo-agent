@@ -552,8 +552,10 @@ Os artigos ficam em `https://<GITHUB_OWNER>.github.io/<GITHUB_REPO>/` com:
 | `ci.yml` | `docker` | Constrói a imagem do agente no pull request e roda smoke dentro dela: `node --version`, `better-sqlite3` nativo e lançamento do Chromium headless |
 | `ci.yml` | `gitleaks` | Varredura de segredos no histórico completo |
 | `docker.yml` | build | Constrói e publica `ghcr.io/juninmd/evo-agent` pelo workflow reutilizável `juninmd/base-actions` (push na `main`) |
-| `security.yml` | scan | Scan de segurança pelo workflow reutilizável `juninmd/base-actions` (push na `main` e cron semanal) |
+| `security.yml` | scan | Scan de segurança pelo workflow reutilizável `juninmd/base-actions` (push na `main` e `workflow_dispatch`) |
+| `sast.yml` | sast | SAST pelo workflow reutilizável `juninmd/base-actions` (push na `main` e `workflow_dispatch`) |
 | `central-validate.yml` | validate | Validação central via workflow reutilizável `juninmd/base-actions` (pull requests) |
+| `comments-scan.yml` | comments | Varredura de segredos em issues, PRs, reviews e comentários pelo workflow reutilizável `juninmd/base-actions` |
 | `knowledge.yml` | build | Em `knowledge/`: `npm ci` e `npm run docs:build` (VitePress), com path filter `knowledge/**`, no pull request e push na `main` |
 
 Os workflows reutilizáveis de `juninmd/base-actions` são referenciados por `@main`, nunca por SHA. Ações de terceiros são fixadas por SHA com comentário de versão. A base de conhecimento em `knowledge/` é validada com `cd knowledge && npm ci && npm run docs:build`.
