@@ -34,11 +34,14 @@ COPY --from=browsers /out /ms-playwright
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libatomic1 tzdata ca-certificates \
     && node node_modules/playwright/cli.js install-deps chromium-headless-shell \
-    && rm -rf /var/lib/apt/lists/* \
-    && mkdir -p /app/data
-VOLUME ["/app/data"]
-CMD ["node", "dist/index.js"]
+    && rm -rf /var/lib/apt/lists/*
 
 # executa app sem privilegio (DS-0002)
 RUN groupadd -g 10001 app && useradd -u 10001 -m -g app -s /bin/sh app
+# /app/data guarda o knowledge.db (config.dbPath). Precisa ser do app antes do
+# VOLUME: um volume nomeado novo herda o dono do diretório da imagem, e com
+# root o SQLite falha com SQLITE_CANTOPEN na primeira escrita (#97).
+RUN install -d -o app -g app /app/data
+VOLUME ["/app/data"]
 USER app
+CMD ["node", "dist/index.js"]
