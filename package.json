@@ -40,7 +40,8 @@
   "overrides": {
     "rimraf": {
       "glob": "^15.0.5"
-    }
+    },
+    "domutils": "^4.1.2"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
