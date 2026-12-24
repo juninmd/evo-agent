@@ -274,3 +274,21 @@ test("voltar para a janela depois de um tempo escondida atualiza o painel na hor
   await setVisibility("visible");
   await expect.poll(reads).toBe(1);
 });
+
+test("o reset do Tailwind não apaga o espaçamento dos componentes do Sonido", async ({ page }) => {
+  await open(page);
+  const padding = (el: Element) => Number.parseFloat(getComputedStyle(el).paddingInlineStart);
+
+  expect(await page.getByRole("button", { name: "Daily" }).evaluate(padding)).toBeGreaterThan(0);
+  expect(await page.getByRole("tab", { name: "Prompts" }).evaluate(padding)).toBeGreaterThan(0);
+});
+
+test("os botões dos ajustes ficam inteiros numa janela baixa", async ({ page }) => {
+  await open(page);
+  await page.getByRole("tab", { name: "Ajustes" }).click();
+  const salvar = page.getByRole("button", { name: "Salvar" });
+  await salvar.scrollIntoViewIfNeeded();
+
+  // Com o cartão encolhido, o botão existia mas ficava cortado pelo overflow.
+  await expect(salvar).toBeInViewport({ ratio: 1 });
+});

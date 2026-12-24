@@ -26,7 +26,7 @@ export default function Card({
     <SonidoCard
       surface="solid"
       padding="none"
-      className={`evo-card flex flex-col overflow-hidden ${fill ? "min-h-0 flex-1" : ""} ${className}`}
+      className={`evo-card flex flex-col overflow-hidden ${fill ? "min-h-0 flex-1" : "shrink-0"} ${className}`}
     >
       {(title || actions) && (
         <CardHeader className="shrink-0 flex-wrap items-center justify-between gap-2 border-b border-edge px-3 py-2">
