@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import cron from "node-cron";
+import { MAX_INTERVAL_MINUTES } from "./utils/interval.js";
 
 export type RunMode =
   | "DAEMON"
@@ -77,6 +78,14 @@ function positiveNumber(env: Env, key: string, fallback: string): number {
   const value = Number(env[key] ?? fallback);
   if (!Number.isFinite(value) || value <= 0) {
     throw new Error(`${key} must be a positive number`);
+  }
+  return value;
+}
+
+function intervalMinutes(env: Env, key: string, fallback: string): number {
+  const value = positiveNumber(env, key, fallback);
+  if (value > MAX_INTERVAL_MINUTES) {
+    throw new Error(`${key} must be at most ${MAX_INTERVAL_MINUTES}`);
   }
   return value;
 }
@@ -225,7 +234,7 @@ export function loadConfig(env: Env = process.env, validatePublishing = true) {
         "0.88",
       ),
     },
-    crawlIntervalMinutes: positiveNumber(env, "CRAWL_INTERVAL_MINUTES", "40"),
+    crawlIntervalMinutes: intervalMinutes(env, "CRAWL_INTERVAL_MINUTES", "40"),
     articleCron,
     radarCron,
     modelAlertCron,

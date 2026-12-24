@@ -343,7 +343,7 @@ As variáveis vêm do ambiente ou de um `.env` na raiz (use `.env.example` como 
 | `GITHUB_OWNER` | Sim | — | Usuário ou organização no GitHub |
 | `GITHUB_REPO` | Sim | — | Nome do repositório do Pages |
 | `GITHUB_BRANCH` | Não | `gh-pages` | Branch de destino do conteúdo publicado |
-| `CRAWL_INTERVAL_MINUTES` | Não | `40` | Frequência do ciclo de aprendizado no modo daemon |
+| `CRAWL_INTERVAL_MINUTES` | Não | `40` | Intervalo entre os ciclos de aprendizado no modo daemon; aceita mais de 60 e frações |
 | `ARTICLE_CRON` | Não | `0 8,13,18 * * *` | Cron das edições diárias (uma edição por horário) |
 | `MODEL_ALERT_CRON` | Não | `*/30 * * * *` | Cron do alerta de novos LLMs (catálogo OpenRouter, grandes fornecedores, Telegram) |
 | `DAILY_EDITIONS` | Não | `1` | Edições publicadas por dia; uma varredura às 22h preenche horários perdidos |
@@ -370,7 +370,7 @@ Defina `RUN_MODE` para controlar a execução (`npm start -- --help` imprime est
 
 | Modo | Comportamento |
 |---|---|
-| `DAEMON` (padrão) | Roda o ciclo de aprendizado na hora e agenda via cron coleta, edições diárias e relatório semanal |
+| `DAEMON` (padrão) | Roda o ciclo de aprendizado na hora e a cada `CRAWL_INTERVAL_MINUTES`; agenda via cron as edições diárias e o relatório semanal |
 | `CRAWL` | Um ciclo de coleta + aprimoramento, drena o outbox do Telegram, envia os alertas instantâneos (modelo novo, nota de release do Claude, remoção a até 7 dias) e lê os votos do Telegram, e sai |
 | `DAILY` | Gera e publica um artigo diário (preenche o orçamento de edições do dia um horário por vez) e sai |
 | `DAILY_SWEEP` | Publica o que falta do orçamento de edições de hoje, recuperando um horário que falhou antes; não faz nada se o dia está completo |

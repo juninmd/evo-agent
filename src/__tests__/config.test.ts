@@ -156,6 +156,14 @@ describe("loadConfig", () => {
     expect(() =>
       loadConfig({
         ...baseEnv,
+        RUN_MODE: "CRAWL",
+        CRAWL_INTERVAL_MINUTES: "40000",
+      }),
+    ).toThrow(/CRAWL_INTERVAL_MINUTES must be at most 35791/);
+
+    expect(() =>
+      loadConfig({
+        ...baseEnv,
         RUN_MODE: "DAEMON",
         TELEGRAM_BOT_TOKEN: "token",
         TELEGRAM_CHAT_ID: "chat",
