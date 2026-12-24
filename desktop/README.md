@@ -4,7 +4,7 @@ Painel desktop para a API REST do `evo-agent`: saúde, edições publicadas, fon
 prompts e métricas de um agente publicado, com disparo opcional de ciclos. Tauri 2 com UI
 React 19 + Tailwind v4; o token da API vive no processo Rust e nunca chega ao webview.
 
-![Visão geral do console](../../docs/prints/console-visao-geral.png)
+![Visão geral do console](../docs/prints/console-visao-geral.png)
 
 ## Pré-requisitos
 
@@ -48,7 +48,7 @@ fontes com falha e ciclos com falha. Sem pendência, nenhuma aba ganha badge.
 
 Acompanha o sistema ou fica fixo em escuro/claro, pelo botão no cabeçalho ou por **Ajustes**:
 
-![Tema claro](../../docs/prints/console-tema-claro.png)
+![Tema claro](../docs/prints/console-tema-claro.png)
 
 ## Disparo de ciclos
 
