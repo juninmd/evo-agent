@@ -71,7 +71,7 @@ flowchart TD
 - **Páginas descobríveis**: URL canônica, metadados Open Graph/Twitter, feed Atom e sitemap em toda página publicada, mais feeds por tema em `feeds/claude.xml`, `feeds/modelos.xml` e `feeds/repos.xml`
 - **Feedback no Telegram**: cada destaque do `DEV_BRIEF` tem 👍 / 👎 / já sabia; o `CRAWL` horário lê os votos por `getUpdates` (sem webhook), aceita só cliques do chat configurado e transforma o saldo por fonte num peso que reordena o `DEV_BRIEF` e soma ±1 na nota da `SKILL_WEEK`. Se o bot tiver webhook ativo, o Telegram recusa `getUpdates` e os votos não são lidos
 - **Escape por construção**: títulos e resumos coletados são escapados em HTML nos layouts Jekyll e achatados no front matter YAML
-- **Outbox do Telegram**: entregas falhas são retentadas com backoff exponencial e isoladas em dead-letter; o job horário `CRAWL` drena a fila em produção, e avisos não entregues em 24h são suprimidos em vez de enviados atrasados
+- **Outbox do Telegram**: entregas falhas são retentadas com backoff exponencial (respeitando o `retry_after` do Telegram) e isoladas em dead-letter após 5 tentativas; erro permanente (400, 401, 403, 404) vai direto para lá; o job horário `CRAWL` drena a fila em produção, e avisos não entregues em 24h são suprimidos em vez de enviados atrasados
 - **Saúde operacional**: logs estruturados, métricas persistentes, alertas de fonte primária e um comando de health legível por máquina
 - **Fallback Playwright stealth**: busca automática via navegador quando fontes RSS respondem 403/429
 

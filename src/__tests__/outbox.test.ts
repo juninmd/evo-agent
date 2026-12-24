@@ -103,6 +103,54 @@ describe("notification outbox", () => {
     );
   });
 
+  it("sends a permanent failure to dead-letter on the first attempt", async () => {
+    const store = {
+      getPendingNotifications: vi.fn().mockReturnValue([item(0)]),
+      markNotificationDelivered: vi.fn(),
+      markNotificationFailed: vi.fn(),
+    };
+
+    const result = await processNotificationOutbox(
+      store,
+      vi.fn().mockResolvedValue({
+        delivered: false,
+        error: "Telegram API 403: Forbidden: bot was blocked by the user",
+        retryable: false,
+      }),
+    );
+
+    expect(result).toEqual({ delivered: 0, retried: 0, deadLetter: 1 });
+    expect(store.markNotificationFailed).toHaveBeenCalledWith(
+      "https://example.com/article",
+      "Telegram API 403: Forbidden: bot was blocked by the user",
+      expect.any(String),
+      true,
+    );
+  });
+
+  it("waits as long as the channel asked, never less than the backoff", async () => {
+    const now = new Date("2026-06-12T12:00:00Z");
+    expect(nextRetryAt(now, 1, 3600)).toBe("2026-06-12T13:00:00.000Z");
+    expect(nextRetryAt(now, 1, 30)).toBe(nextRetryAt(now, 1));
+
+    const store = {
+      getPendingNotifications: vi.fn().mockReturnValue([item(0)]),
+      markNotificationDelivered: vi.fn(),
+      markNotificationFailed: vi.fn(),
+    };
+    await processNotificationOutbox(
+      store,
+      vi.fn().mockResolvedValue({ delivered: false, retryAfterSec: 3600 }),
+      { now },
+    );
+    expect(store.markNotificationFailed).toHaveBeenCalledWith(
+      "https://example.com/article",
+      "delivery returned false",
+      "2026-06-12T13:00:00.000Z",
+      false,
+    );
+  });
+
   it("caps retry delay at six hours", () => {
     const now = new Date("2026-06-12T12:00:00Z");
     expect(nextRetryAt(now, 20)).toBe("2026-06-12T18:00:00.000Z");

@@ -17,15 +17,29 @@ export interface NotificationOutboxStore {
   ): void;
 }
 
+export interface DeliveryOutcome {
+  delivered: boolean;
+  error?: string;
+  /** False: the same message can never be accepted, so do not try again. */
+  retryable?: boolean;
+  /** Minimum wait the channel asked for. */
+  retryAfterSec?: number;
+}
+
 export type NotificationSender = (
   notification: PendingNotification,
-) => Promise<boolean | { delivered: boolean; error?: string }>;
+) => Promise<boolean | DeliveryOutcome>;
 
-export function nextRetryAt(now: Date, attempt: number): string {
-  const delayMs = Math.min(
+export function nextRetryAt(
+  now: Date,
+  attempt: number,
+  retryAfterSec = 0,
+): string {
+  const backoffMs = Math.min(
     6 * 60 * 60 * 1000,
     5 * 60 * 1000 * 2 ** Math.max(0, attempt - 1),
   );
+  const delayMs = Math.max(backoffMs, retryAfterSec * 1000);
   return new Date(now.getTime() + delayMs).toISOString();
 }
 
@@ -37,29 +51,28 @@ export async function processNotification(
 ): Promise<"delivered" | "retry" | "dead_letter"> {
   const now = options.now ?? new Date();
   const maxAttempts = options.maxAttempts ?? 5;
-  let delivered = false;
-  let error = "delivery returned false";
+  let outcome: DeliveryOutcome;
   try {
     const result = await sender(notification);
-    delivered = typeof result === "boolean" ? result : result.delivered;
-    if (typeof result !== "boolean" && result.error) {
-      error = result.error;
-    }
+    outcome = typeof result === "boolean" ? { delivered: result } : result;
   } catch (cause) {
-    error = cause instanceof Error ? cause.message : String(cause);
+    outcome = {
+      delivered: false,
+      error: cause instanceof Error ? cause.message : String(cause),
+    };
   }
 
-  if (delivered) {
+  if (outcome.delivered) {
     store.markNotificationDelivered(notification.url);
     return "delivered";
   }
 
   const attempt = notification.notification_attempts + 1;
-  const deadLetter = attempt >= maxAttempts;
+  const deadLetter = outcome.retryable === false || attempt >= maxAttempts;
   store.markNotificationFailed(
     notification.url,
-    error,
-    nextRetryAt(now, attempt),
+    outcome.error || "delivery returned false",
+    nextRetryAt(now, attempt, outcome.retryAfterSec),
     deadLetter,
   );
   return deadLetter ? "dead_letter" : "retry";
