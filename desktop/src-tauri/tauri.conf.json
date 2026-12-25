@@ -31,7 +31,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "publisher": "Antonio Carlos",
+    "publisher": "juninmd",
     "license": "MIT",
     "category": "DeveloperTool",
     "shortDescription": "Console de operacao do evo-agent",
