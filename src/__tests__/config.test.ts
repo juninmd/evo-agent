@@ -96,6 +96,13 @@ describe("loadConfig", () => {
     );
   });
 
+  it("rejects a run limit too large for a Node timer", () => {
+    expect(loadConfig({}, false).api.runTimeoutMs).toBe(7_200_000);
+    expect(() =>
+      loadConfig({ API_RUN_TIMEOUT_MS: "3000000000" }, false),
+    ).toThrow("API_RUN_TIMEOUT_MS");
+  });
+
   it("supports EBOOK mode as a publishing job", () => {
     const config = loadConfig({
       ...baseEnv,

@@ -416,9 +416,29 @@ async function main() {
   }
   const runMode = config.runMode;
 
+  // A cycle killed mid-run left its row 'running' until the 6h stale sweep, so
+  // health reported critical for hours after every routine restart. Only this
+  // process's own run is closed: a blanket sweep would finish a concurrent
+  // instance's row out from under it.
+  const shutdown = (signal: string, exitCode: number) => {
+    log.info(`${signal} received, closing...`);
+    const runId = cycles.activeRunId;
+    if (runId !== null) {
+      log.warn(`Marking in-flight cycle ${runId} as failed`);
+      db.finishCycle(runId, "failed", {}, `interrupted by ${signal}`);
+    }
+    closeDbAndExit(exitCode);
+  };
+  const closeOnSignal = (exitCode: number) => {
+    process.on("SIGINT", () => shutdown("SIGINT", exitCode));
+    process.on("SIGTERM", () => shutdown("SIGTERM", exitCode));
+  };
+
   const oneShot = ONE_SHOT_MODES[runMode];
   if (oneShot) {
     log.info(`Running in ${runMode} mode`);
+    // An interrupted job did not finish its edition: not a success.
+    closeOnSignal(1);
     closeDbAndExit(await oneShot());
   }
 
@@ -566,21 +586,7 @@ async function main() {
     `Scheduled: learn=${learnInterval}, article=${config.articleCron} (${config.dailyEditions}/dia), sweep=${dailySweepCron}, radar=${config.radarCron}, weekly=${weeklyCron}, skillWeek=${skillWeekCron}, ebook=${ebookCron}, modelAlerts=${config.modelAlertCron}`,
   );
 
-  // A cycle killed mid-run left its row 'running' until the 6h stale sweep, so
-  // health reported critical for hours after every routine restart. Only this
-  // process's own run is closed: a blanket sweep would finish a concurrent
-  // instance's row out from under it.
-  const shutdown = (signal: string) => {
-    log.info(`${signal} received, closing...`);
-    const runId = cycles.activeRunId;
-    if (runId !== null) {
-      log.warn(`Marking in-flight cycle ${runId} as failed`);
-      db.finishCycle(runId, "failed", {}, `interrupted by ${signal}`);
-    }
-    closeDbAndExit(0);
-  };
-  process.on("SIGINT", () => shutdown("SIGINT"));
-  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  closeOnSignal(0);
 }
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {

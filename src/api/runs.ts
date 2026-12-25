@@ -44,12 +44,18 @@ export interface RunChild {
     on: (event: string, listener: (chunk: Buffer) => void) => unknown;
   } | null;
   on: (event: string, listener: (value: never) => void) => unknown;
+  kill: (signal: "SIGTERM" | "SIGKILL") => unknown;
 }
+
+/** How long a cycle gets to end by itself after SIGTERM. */
+const KILL_GRACE_MS = 10_000;
 
 export interface RunSpawnerOptions {
   execPath?: string;
   entry?: string;
   env?: NodeJS.ProcessEnv;
+  /** A run still alive after this is stopped, so it cannot block the next. */
+  timeoutMs?: number;
   spawnChild?: (mode: RunnableMode) => RunChild;
 }
 
@@ -57,6 +63,8 @@ export interface RunSpawner {
   /** Null while no child is in flight. */
   active(): RunHandle | null;
   start(mode: RunnableMode): RunHandle;
+  /** Ends the run in flight, if any; resolves once its process is gone. */
+  stopActive(): Promise<void>;
 }
 
 export interface RunSpawnerHooks {
@@ -132,6 +140,7 @@ export function createRunSpawner(
   // under tsx, so the child is started exactly the way this process was.
   const entry = options.entry ?? process.argv[1];
   let current: RunHandle | null = null;
+  let stopCurrent: (() => Promise<void>) | null = null;
 
   const spawnChild =
     options.spawnChild ??
@@ -143,6 +152,8 @@ export function createRunSpawner(
 
   return {
     active: () => current,
+
+    stopActive: () => stopCurrent?.() ?? Promise.resolve(),
 
     start(mode) {
       const child = spawnChild(mode);
@@ -157,8 +168,37 @@ export function createRunSpawner(
       pipeLines(child.stdout, (line) => log.info(`[run ${mode}] ${line}`));
       pipeLines(child.stderr, (line) => log.error(`[run ${mode}] ${line}`));
 
-      child.on("exit", ((code: number | null) => {
+      let ended = () => {};
+      const gone = new Promise<void>((resolve) => {
+        ended = resolve;
+      });
+      let forceKill: NodeJS.Timeout | undefined;
+      const stop = () => {
+        if (!forceKill) {
+          child.kill("SIGTERM");
+          forceKill = setTimeout(() => child.kill("SIGKILL"), KILL_GRACE_MS);
+        }
+        return gone;
+      };
+      const timeout = options.timeoutMs
+        ? setTimeout(() => {
+            log.warn(`Run ${mode} timed out, stopping pid ${handle.pid}`);
+            void stop();
+          }, options.timeoutMs)
+        : undefined;
+      stopCurrent = stop;
+      // The slot is freed only here, when the process is really gone: two
+      // cycles at once would publish over each other.
+      const release = () => {
+        clearTimeout(timeout);
+        clearTimeout(forceKill);
         current = null;
+        stopCurrent = null;
+        ended();
+      };
+
+      child.on("exit", ((code: number | null) => {
+        release();
         if (code === 0) {
           log.info(`Run ${mode} finished`);
         } else {
@@ -168,7 +208,7 @@ export function createRunSpawner(
       }) as (value: never) => void);
 
       child.on("error", ((error: Error) => {
-        current = null;
+        release();
         log.error(`Run ${mode} failed to start: ${error.message}`);
         hooks.onExit?.(mode, null);
       }) as (value: never) => void);

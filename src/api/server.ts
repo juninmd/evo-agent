@@ -124,8 +124,13 @@ async function handle(
 }
 
 export function startApiServer(): Promise<{ url: string; close: () => void }> {
-  const server = createApiServer();
-  const { host, port } = config.api;
+  const { host, port, runTimeoutMs } = config.api;
+  const spawner = createRunSpawner({ timeoutMs: runTimeoutMs });
+  const startedAt = Date.now();
+  const server = createApiServer({
+    startedAt,
+    routes: createRoutes({ spawner, startedAt }),
+  });
   let closed = false;
 
   // The API owns its own database handle, so it closes it before exiting.
@@ -149,10 +154,15 @@ export function startApiServer(): Promise<{ url: string; close: () => void }> {
       for (const signal of ["SIGINT", "SIGTERM"] as const) {
         process.on(signal, () => {
           log.info(`${signal} received, closing API server...`);
+          // Otherwise the closed pipe kills the cycle at its next log line, and
+          // its row stays 'running' in the database.
+          const runGone = spawner.stopActive();
           // Drained first so an in-flight response is not cut off.
           server.close(() => {
-            close();
-            process.exit(0);
+            void runGone.then(() => {
+              close();
+              process.exit(0);
+            });
           });
         });
       }
