@@ -50,17 +50,32 @@ export function parseEnvFile(content: string): Record<string, string> {
   for (const raw of content.split(/\r?\n/)) {
     const match = raw.match(/^\s*(?:export\s+)?([^#=\s]+)\s*=(.*)$/);
     if (!match) continue;
-    parsed[match[1]] = unquoteEnvValue(match[2].trim());
+    parsed[match[1]] = unquoteEnvValue(match[2]);
   }
   return parsed;
 }
 
-function unquoteEnvValue(value: string): string {
+function unquoteEnvValue(raw: string): string {
+  const value = raw.trim();
   const quote = value[0];
   if ((quote === '"' || quote === "'") && value.indexOf(quote, 1) > 0) {
     return value.slice(1, value.indexOf(quote, 1));
   }
-  return value.replace(/\s+#.*$/, "");
+  // On the untrimmed text: `KEY=   # note` is an empty value with a note. Once
+  // trimmed it looked like the value itself, so the note became the API token.
+  return raw.replace(/\s+#.*$/, "").trim();
+}
+
+// A blank value here is a choice: it turns the feature off.
+const BLANK_IS_A_VALUE = new Set(["EMBEDDING_MODEL", "READER_STACK"]);
+
+/** Drops blank values, so `KEY=` in a copied `.env` or a manifest means "not set". */
+function withoutBlanks(env: Env): Env {
+  return Object.fromEntries(
+    Object.entries(env).filter(
+      ([key, value]) => value?.trim() || BLANK_IS_A_VALUE.has(key),
+    ),
+  );
 }
 
 function loadEnvFile(env: NodeJS.ProcessEnv) {
@@ -84,6 +99,12 @@ function positiveNumber(env: Env, key: string, fallback: string): number {
 function cosineThreshold(env: Env, key: string, fallback: string): number {
   const value = positiveNumber(env, key, fallback);
   if (value > 1) throw new Error(`${key} must be in (0, 1]`);
+  return value;
+}
+
+function positiveInteger(env: Env, key: string, fallback: string): number {
+  const value = positiveNumber(env, key, fallback);
+  if (!Number.isInteger(value)) throw new Error(`${key} must be an integer`);
   return value;
 }
 
@@ -111,7 +132,11 @@ function required(env: Env, key: string): string {
   return value;
 }
 
-export function loadConfig(env: Env = process.env, validatePublishing = true) {
+export function loadConfig(
+  rawEnv: Env = process.env,
+  validatePublishing = true,
+) {
+  const env = withoutBlanks(rawEnv);
   const rawMode = (env.RUN_MODE ?? "DAEMON").toUpperCase();
   if (!RUN_MODES.has(rawMode as RunMode)) {
     throw new Error(`RUN_MODE is invalid: ${rawMode}`);
@@ -207,8 +232,8 @@ export function loadConfig(env: Env = process.env, validatePublishing = true) {
         .split(",")
         .map((model) => model.trim())
         .filter(Boolean),
-      timeoutMs: positiveNumber(env, "LITELLM_TIMEOUT_MS", "300000"),
-      maxOutputTokens: positiveNumber(
+      timeoutMs: positiveInteger(env, "LITELLM_TIMEOUT_MS", "300000"),
+      maxOutputTokens: positiveInteger(
         env,
         "LITELLM_MAX_OUTPUT_TOKENS",
         "12000",
@@ -218,7 +243,7 @@ export function loadConfig(env: Env = process.env, validatePublishing = true) {
     // falls back to the lexical title match.
     embedding: {
       model: env.EMBEDDING_MODEL ?? "local/nomic-embed",
-      timeoutMs: positiveNumber(env, "EMBEDDING_TIMEOUT_MS", "20000"),
+      timeoutMs: positiveInteger(env, "EMBEDDING_TIMEOUT_MS", "20000"),
       duplicateThreshold: cosineThreshold(
         env,
         "EMBEDDING_DUP_THRESHOLD",
@@ -231,7 +256,7 @@ export function loadConfig(env: Env = process.env, validatePublishing = true) {
     modelAlertCron,
     timezone,
     // One edition a day: the weekly lesson carries the depth (SKILL_WEEK).
-    dailyEditions: positiveNumber(env, "DAILY_EDITIONS", "1"),
+    dailyEditions: positiveInteger(env, "DAILY_EDITIONS", "1"),
     // Ranking bonus for what the reader would use tomorrow (DEV_BRIEF, SKILL_WEEK).
     readerStack: stackList(
       env.READER_STACK ?? "typescript,nestjs,python,kubernetes,claude code,mcp",

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadConfig, parseEnvFile } from "../config.js";
 
@@ -144,6 +145,45 @@ describe("loadConfig", () => {
     ).toThrow(/RADAR_CRON is invalid/);
   });
 
+  it("treats a blank value as not set", () => {
+    const blank = Object.fromEntries(
+      [
+        "API_PORT",
+        "ARTICLE_CRON",
+        "LITELLM_API_BASE",
+        "LITELLM_MODEL",
+        "LITELLM_TIMEOUT_MS",
+        "GITHUB_BRANCH",
+        "DB_PATH",
+        "RUN_MODE",
+      ].map((key) => [key, "  "]),
+    );
+    expect(loadConfig(blank, false)).toEqual(loadConfig({}, false));
+    // An empty path used to reach SQLite, which opens a throwaway database.
+    expect(loadConfig(blank, false).dbPath).toMatch(/knowledge\.db$/);
+  });
+
+  it("refuses to start the API without a token", () => {
+    for (const API_TOKEN of [undefined, "", "   "]) {
+      expect(() => loadConfig({ RUN_MODE: "API", API_TOKEN })).toThrow(
+        "Missing env: API_TOKEN",
+      );
+    }
+  });
+
+  it("rejects fractions where only a whole number makes sense", () => {
+    for (const key of [
+      "DAILY_EDITIONS",
+      "LITELLM_TIMEOUT_MS",
+      "LITELLM_MAX_OUTPUT_TOKENS",
+      "EMBEDDING_TIMEOUT_MS",
+    ]) {
+      expect(() => loadConfig({ [key]: "1.5" }, false)).toThrow(
+        `${key} must be an integer`,
+      );
+    }
+  });
+
   it("rejects invalid numeric and cron configuration", () => {
     expect(() =>
       loadConfig({
@@ -185,6 +225,22 @@ describe("parseEnvFile", () => {
     expect(parseEnvFile('LOG_LEVEL=info # padrao\nTOKEN="a#b" # nota')).toEqual(
       { LOG_LEVEL: "info", TOKEN: "a#b" },
     );
+  });
+
+  it("reads an empty value followed by a comment as empty", () => {
+    expect(parseEnvFile("API_TOKEN=      # required in API mode")).toEqual({
+      API_TOKEN: "",
+    });
+    // No space before it: the # belongs to the value.
+    expect(parseEnvFile("COLOR=#abc")).toEqual({ COLOR: "#abc" });
+  });
+
+  it("copying .env.example never turns a comment into a value", () => {
+    const example = parseEnvFile(readFileSync(".env.example", "utf-8"));
+    for (const [key, value] of Object.entries(example)) {
+      expect(value, key).not.toMatch(/^#/);
+    }
+    expect(example.API_TOKEN).toBe("");
   });
 
   it("skips blank and comment lines, handles CRLF and values containing =", () => {
