@@ -126,6 +126,13 @@ function port(env: Env, key: string, fallback: string): number {
   return value;
 }
 
+function timerMs(env: Env, key: string, fallback: string): number {
+  const value = positiveNumber(env, key, fallback);
+  // Past 32 bits Node fires the timer at once instead of waiting.
+  if (value > 2 ** 31 - 1) throw new Error(`${key} must be below 2^31 ms`);
+  return value;
+}
+
 function required(env: Env, key: string): string {
   const value = env[key]?.trim();
   if (!value) throw new Error(`Missing env: ${key}`);
@@ -210,6 +217,8 @@ export function loadConfig(
       // Off by default: the console is an observability surface first, and a
       // writable endpoint on a published deployment is an explicit decision.
       allowRuns: env.API_ALLOW_RUNS?.trim().toLowerCase() === "true",
+      // Guards against a hung cycle, which would refuse every later run.
+      runTimeoutMs: timerMs(env, "API_RUN_TIMEOUT_MS", "7200000"),
       corsOrigins: (env.API_CORS_ORIGINS ?? "")
         .split(",")
         .map((origin) => origin.trim())

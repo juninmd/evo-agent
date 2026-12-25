@@ -1,5 +1,5 @@
 import { request as httpRequest, type Server } from "node:http";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { isAuthorized } from "../api/auth.js";
 import { ApiError, intParam, matchPath, stringParam } from "../api/http.js";
 import {
@@ -291,6 +291,7 @@ describe("run spawner", () => {
         if (event === "error") void onExit;
         return undefined;
       },
+      kill: () => undefined,
     };
   }
 
@@ -307,6 +308,64 @@ describe("run spawner", () => {
     expect(spawner.active()).not.toBeNull();
 
     await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(spawner.active()).toBeNull();
+  });
+
+  /** A child that ignores SIGTERM unless told otherwise, and dies on SIGKILL. */
+  function hungChild(diesOn: "SIGTERM" | "SIGKILL") {
+    const signals: string[] = [];
+    let exit: (code: never) => void = () => undefined;
+    const child: RunChild = {
+      pid: 4242,
+      stdout: null,
+      stderr: null,
+      on: (event, listener) => {
+        if (event === "exit") exit = listener;
+        return undefined;
+      },
+      kill: (signal) => {
+        signals.push(signal);
+        if (signal === diesOn) exit(null as never);
+        return true;
+      },
+    };
+    return { child, signals };
+  }
+
+  it("stops a run past its limit and frees the slot only when it is gone", () => {
+    vi.useFakeTimers();
+    try {
+      const { child, signals } = hungChild("SIGKILL");
+      const spawner = createRunSpawner({
+        timeoutMs: 60_000,
+        spawnChild: () => child,
+      });
+      spawner.start("CRAWL");
+      vi.advanceTimersByTime(59_000);
+      expect(signals).toEqual([]);
+
+      vi.advanceTimersByTime(1_000);
+      expect(signals).toEqual(["SIGTERM"]);
+      expect(spawner.active()).not.toBeNull();
+
+      vi.advanceTimersByTime(10_000);
+      expect(signals).toEqual(["SIGTERM", "SIGKILL"]);
+      expect(spawner.active()).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stopActive ends the run in flight and resolves once it exits", async () => {
+    const { child, signals } = hungChild("SIGTERM");
+    const spawner = createRunSpawner({ spawnChild: () => child });
+    await spawner.stopActive();
+    expect(signals).toEqual([]);
+
+    spawner.start("CRAWL");
+    await spawner.stopActive();
+    expect(signals).toEqual(["SIGTERM"]);
     expect(spawner.active()).toBeNull();
   });
 });

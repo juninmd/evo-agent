@@ -61,6 +61,9 @@ Desligado por padrão. Com `API_ALLOW_RUNS=true`, `POST /api/v1/runs` aceita um 
 filho — a API continua sem escrever no banco, e um ciclo quebrado não derruba o console. Os
 modos `DAEMON` e `API` não são disparáveis. Um ciclo em andamento responde `409`.
 
+Um ciclo que passa de `API_RUN_TIMEOUT_MS` (2 h por padrão) é encerrado e libera o próximo. Ao
+desligar, a API encerra o ciclo em andamento antes de sair.
+
 ## Deploy
 
 - Monte o mesmo volume do SQLite usado pelos CronJobs; a API só lê, mas as leituras precisam

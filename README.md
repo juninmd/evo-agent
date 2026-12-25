@@ -154,6 +154,7 @@ As variáveis vêm do ambiente ou de um `.env` na raiz (use `.env.example` como 
 | `API_PORT` | Não | `8787` | Porta do `RUN_MODE=API` |
 | `API_TOKEN` | Só `API` | — | Bearer token de `/api/v1`; a API se recusa a iniciar sem ele |
 | `API_ALLOW_RUNS` | Não | `false` | Habilita `POST /api/v1/runs` |
+| `API_RUN_TIMEOUT_MS` | Não | `7200000` | Tempo máximo de um ciclo disparado pela API (2 h); passou disso, é encerrado e libera o próximo |
 | `API_CORS_ORIGINS` | Não | — | Origens de navegador permitidas, separadas por vírgula |
 | `RADAR_CRON` | Não | `0 21 * * *` | Cron da edição Radar |
 | `REDDIT_COMMENTS_ENABLED` | Não | `false` | Busca threads de comentários do Reddit, só nas comunidades de foco (ClaudeCode, LocalLLaMA, codex, vscode, GithubCopilot); desligado porque o `.json` do post responde 403 em IPs de datacenter e gasta o orçamento compartilhado por IP |
