@@ -1,4 +1,17 @@
+/*
+ * O Sonido 3 usa cascade layers. Sem esta ordem, o reset do Tailwind (`base`)
+ * vence os componentes e zera o padding e a borda de botoes, abas e selos.
+ */
+@layer theme,
+  base,
+  sonido.tokens,
+  sonido.base,
+  sonido.components,
+  sonido.motion,
+  components,
+  utilities;
 @import "tailwindcss";
+@import "@juninmd/sonido/styles.css";
 
 /* Tema escuro (padrao). O tema claro redefine os mesmos tokens. */
 :root,
@@ -140,10 +153,7 @@
   --sn-hit-min: 24px;
 }
 
-/*
- * Ajustes de densidade. O CSS do Sonido nao usa `@layer`, entao utilitario do
- * Tailwind nao vence estas propriedades: o ajuste mora aqui, em CSS comum.
- */
+/* Ajustes de densidade: fora de @layer, vencem os componentes do Sonido. */
 .evo-card.sn-card {
   gap: 0;
 }
