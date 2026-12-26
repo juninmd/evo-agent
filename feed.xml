@@ -7,6 +7,18 @@
   <link rel="alternate" href="https://juninmd.github.io/evo-agent/"/>
   <updated>2026-12-26T00:00:00Z</updated>
   <entry>
+    <id>https://juninmd.github.io/evo-agent/reports/skillweek-2026-12-26-skillweek-2026-12-26</id>
+    <title>Laboratório da semana — 26/12/2026</title>
+    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/skillweek-2026-12-26-skillweek-2026-12-26"/>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary type="text">288 itens verificados para experimentar nesta semana.</summary>
+    <category term="skills"/>
+    <category term="agentes"/>
+    <category term="harness"/>
+    <category term="laboratorio"/>
+    <category term="pratica"/>
+  </entry>
+  <entry>
     <id>https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-26-devbrief-2026-12-26</id>
     <title>Radar dev 26/12/2026</title>
     <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-26-devbrief-2026-12-26"/>
@@ -483,17 +495,5 @@
     <category term="llm-framework"/>
     <category term="coding-agent"/>
     <category term="openai-codex"/>
-  </entry>
-  <entry>
-    <id>https://juninmd.github.io/evo-agent/reports/skillweek-2026-11-21-skillweek-2026-11-21</id>
-    <title>Laboratório da semana — 21/11/2026</title>
-    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/skillweek-2026-11-21-skillweek-2026-11-21"/>
-    <updated>2026-11-21T00:00:00Z</updated>
-    <summary type="text">363 itens verificados para experimentar nesta semana.</summary>
-    <category term="skills"/>
-    <category term="agentes"/>
-    <category term="harness"/>
-    <category term="laboratorio"/>
-    <category term="pratica"/>
   </entry>
 </feed>

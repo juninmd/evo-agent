@@ -7,6 +7,18 @@
   <link rel="alternate" href="https://juninmd.github.io/evo-agent/"/>
   <updated>2026-12-26T00:00:00Z</updated>
   <entry>
+    <id>https://juninmd.github.io/evo-agent/reports/skillweek-2026-12-26-skillweek-2026-12-26</id>
+    <title>Laboratório da semana — 26/12/2026</title>
+    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/skillweek-2026-12-26-skillweek-2026-12-26"/>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary type="text">288 itens verificados para experimentar nesta semana.</summary>
+    <category term="skills"/>
+    <category term="agentes"/>
+    <category term="harness"/>
+    <category term="laboratorio"/>
+    <category term="pratica"/>
+  </entry>
+  <entry>
     <id>https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-26-devbrief-2026-12-26</id>
     <title>Radar dev 26/12/2026</title>
     <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-26-devbrief-2026-12-26"/>
@@ -484,22 +496,5 @@
     <category term="vendors"/>
     <category term="papers"/>
     <category term="community"/>
-  </entry>
-  <entry>
-    <id>https://juninmd.github.io/evo-agent/articles/2026-11-19-gemini-4-carbon-e-xing-4-redefinem-rag-e-inferencia-local</id>
-    <title>Gemini 4 Carbon e Xing 4 redefinem RAG e inferência local</title>
-    <link rel="alternate" href="https://juninmd.github.io/evo-agent/articles/2026-11-19-gemini-4-carbon-e-xing-4-redefinem-rag-e-inferencia-local"/>
-    <updated>2026-11-19T00:00:00Z</updated>
-    <summary type="text">Gemini 4 Carbon entra no top 10 do Índice de Inteligência (Artificial Analysis) e Xing 4 demonstra inferência em chips Ascend (HF Daily Papers), com redução de custos operacionais e suporte a fluxos agentic.</summary>
-    <category term="artificial-analysis"/>
-    <category term="hf-daily-papers"/>
-    <category term="hacker-news"/>
-    <category term="hf-trending-models"/>
-    <category term="tabnews"/>
-    <category term="reddit"/>
-    <category term="benchmark"/>
-    <category term="papers"/>
-    <category term="research"/>
-    <category term="front-page"/>
   </entry>
 </feed>
