@@ -5,7 +5,7 @@
 $ node dist/index.js --help
 evo-agent: set RUN_MODE (default DAEMON) and run `npm start`.
 
-  DAEMON        Learn cycle now, then cron: crawl, daily editions, reports, radar
+  DAEMON        Learn cycle now and at every interval; cron: daily editions, reports, radar
   CRAWL         Crawl + improve, drain the outbox, send alerts, read votes, exit
   DAILY         Publish one daily edition within the day's budget, exit
   DAILY_SWEEP   Fill whatever is missing from today's edition budget, exit

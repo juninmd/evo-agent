@@ -3,7 +3,8 @@ import type { RunMode } from "./config.js";
 // Typed as a full Record so adding a RunMode without a summary fails to compile;
 // `--help` and the README drift test both read from here.
 export const RUN_MODE_SUMMARY: Record<RunMode, string> = {
-  DAEMON: "Learn cycle now, then cron: crawl, daily editions, reports, radar",
+  DAEMON:
+    "Learn cycle now and at every interval; cron: daily editions, reports, radar",
   CRAWL: "Crawl + improve, drain the outbox, send alerts, read votes, exit",
   DAILY: "Publish one daily edition within the day's budget, exit",
   DAILY_SWEEP: "Fill whatever is missing from today's edition budget, exit",

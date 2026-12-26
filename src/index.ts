@@ -43,6 +43,7 @@ import { runModeHelp } from "./run-modes.js";
 import { setAiMetricRecorder } from "./utils/ai.js";
 import { CycleCoordinator } from "./utils/cycle.js";
 import { addDays, localDayIso } from "./utils/date.js";
+import { scheduleEvery } from "./utils/interval.js";
 import { log } from "./utils/logger.js";
 
 function errMsg(e: unknown): string {
@@ -473,16 +474,11 @@ async function main() {
   }
 
   // Schedule learn+improve every N minutes
-  const learnInterval = `*/${config.crawlIntervalMinutes} * * * *`;
-  cron.schedule(
-    learnInterval,
-    () => {
-      cycles
-        .run("crawl", learnCycle)
-        .catch((e) => log.error(`Learn cycle error: ${errMsg(e)}`));
-    },
-    { timezone: config.timezone },
-  );
+  scheduleEvery(config.crawlIntervalMinutes, () => {
+    cycles
+      .run("crawl", learnCycle)
+      .catch((e) => log.error(`Learn cycle error: ${errMsg(e)}`));
+  });
 
   // Vacuum SQLite once a day to reclaim space
   cron.schedule(
@@ -583,7 +579,7 @@ async function main() {
   );
 
   log.info(
-    `Scheduled: learn=${learnInterval}, article=${config.articleCron} (${config.dailyEditions}/dia), sweep=${dailySweepCron}, radar=${config.radarCron}, weekly=${weeklyCron}, skillWeek=${skillWeekCron}, ebook=${ebookCron}, modelAlerts=${config.modelAlertCron}`,
+    `Scheduled: learn=every ${config.crawlIntervalMinutes}min, article=${config.articleCron} (${config.dailyEditions}/dia), sweep=${dailySweepCron}, radar=${config.radarCron}, weekly=${weeklyCron}, skillWeek=${skillWeekCron}, ebook=${ebookCron}, modelAlerts=${config.modelAlertCron}`,
   );
 
   closeOnSignal(0);
