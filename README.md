@@ -163,8 +163,8 @@ As variáveis vêm do ambiente ou de um `.env` na raiz (use `.env.example` como 
 | `BACKFILL_START` / `BACKFILL_END` | Não | — | Intervalo de dias do `npm run backfill:articles` quando não passado como argumento |
 | `OPENCODE_API_KEY` / `OPENCODE_MODEL` | Não | — | Aliases legados de `LITELLM_API_KEY` / `LITELLM_MODEL` |
 | `TZ` | Não | `America/Sao_Paulo` | Fuso de todos os crons e da chave do dia da edição diária |
-| `LOG_LEVEL` | Não | `info` | Verbosidade dos logs (`debug`, `info`, `warn`, `error`) |
-| `LOG_FORMAT` | Não | `json` | Logs estruturados `json` ou saída local `text` |
+| `LOG_LEVEL` | Não | `info` | Verbosidade dos logs (`debug`, `info`, `warn`, `error`, em qualquer caixa). Valor desconhecido vira `info`, com aviso |
+| `LOG_FORMAT` | Não | `json` | Logs estruturados `json` ou saída local `text`. Valor desconhecido vira `json`, com aviso |
 | `DB_PATH` | Não | `data/knowledge.db` | Caminho do banco SQLite |
 
 ## Modos de execução
