@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildArticleCard,
@@ -9,7 +9,7 @@ import {
 
 vi.mock("axios", async (importOriginal) => {
   const actual = await importOriginal<typeof import("axios")>();
-  return { default: { ...actual.default, post: vi.fn() } };
+  return { ...actual, default: { ...actual.default, post: vi.fn() } };
 });
 
 const post = vi.mocked(axios.post);
@@ -127,6 +127,97 @@ describe("telegram article card", () => {
 
     expect(result).toEqual({ delivered: false, error: "boom" });
   });
+});
+
+function apiError(status: number, data: Record<string, unknown>) {
+  return new AxiosError("Request failed", undefined, undefined, undefined, {
+    status,
+    data,
+    statusText: "",
+    headers: {},
+    config: {} as never,
+  });
+}
+
+/** What Telegram counts: tags out, each entity as one character. */
+const visible = (html: string) =>
+  html.replace(/<[^>]+>/g, "").replace(/&(?:amp|lt|gt|quot|#39);/g, "x");
+
+describe("telegram delivery errors", () => {
+  it.each([
+    [400, "Bad Request: chat not found"],
+    [401, "Unauthorized"],
+    [403, "Forbidden: bot was blocked by the user"],
+    [404, "Not Found"],
+  ])("marks %i as permanent", async (status, description) => {
+    post.mockRejectedValue(apiError(status, { description }));
+
+    expect(await notifyNewArticle("T", ARTICLE, "S")).toEqual({
+      delivered: false,
+      error: `Telegram API ${status}: ${description}`,
+      retryable: false,
+    });
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps 5xx retryable and reads the wait from a 429", async () => {
+    post.mockRejectedValueOnce(apiError(502, { description: "Bad Gateway" }));
+    expect(await notifyNewArticle("T", ARTICLE, "S")).toEqual({
+      delivered: false,
+      error: "Telegram API 502: Bad Gateway",
+    });
+
+    post.mockRejectedValueOnce(
+      apiError(429, {
+        description: "Too Many Requests: retry after 30",
+        parameters: { retry_after: 30 },
+      }),
+    );
+    expect(await notifyNewArticle("T", ARTICLE, "S")).toMatchObject({
+      delivered: false,
+      retryAfterSec: 30,
+    });
+  });
+
+  it("resends as plain text when Telegram rejects the markup", async () => {
+    post
+      .mockRejectedValueOnce(
+        apiError(400, {
+          description: "Bad Request: can't parse entities: unclosed tag",
+        }),
+      )
+      .mockResolvedValueOnce({});
+
+    const result = await notifyNewArticle("A & B", ARTICLE, "x < y", [
+      "https://openai.com/x?a=1&b=2",
+    ]);
+
+    expect(result).toEqual({ delivered: true });
+    const body = post.mock.calls[1][1] as Record<string, unknown>;
+    expect(body).not.toHaveProperty("parse_mode");
+    expect(body.text).toBe(
+      "🗞️ Nova edição · Evo Agent\n\nA & B\n\nx < y\n\n🔗 Fontes · 1\nopenai.com (https://openai.com/x?a=1&b=2)",
+    );
+    expect(body.reply_markup).toBeDefined();
+  });
+
+  it.each(["a & b <c> ", "😀 "])(
+    "keeps a long summary of %j within the Telegram limit",
+    (chunk) => {
+      const card = buildArticleCard({
+        kind: "article",
+        title: "Título",
+        summary: chunk.repeat(5000),
+        sources: ["https://openai.com/x"],
+      });
+
+      expect(visible(card).length).toBeLessThanOrEqual(4096);
+      expect(card).toMatch(/…<\/blockquote>/);
+      expect(card).toContain("openai.com</a>");
+      expect(card.isWellFormed()).toBe(true);
+      expect(card).not.toMatch(/&(?!(?:amp|lt|gt|quot|#39);)/);
+    },
+  );
 });
 
 describe("telegram model launch card", () => {
