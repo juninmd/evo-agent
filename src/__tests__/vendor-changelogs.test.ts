@@ -53,6 +53,34 @@ Announced the deprecation of \`whisper-1\`. These models will shut down on Febru
 The Assistants API shut down on August 26, 2026.
 `;
 
+// Same page on 2026-12-26: a showcase on top, months and days one level deeper.
+const OPENAI_NESTED = `# Updates
+
+## What's new
+
+### Test an organization webhook
+
+Use an Admin API key to create an endpoint.
+
+## Changelog
+
+### December, 2026
+
+#### Dec 21
+
+Feature · Model: gpt-6.2-cyber
+
+Approved organizations can use GPT-6.2 Cyber.
+
+### November, 2026
+
+#### Nov 24
+
+Update
+
+Usage reports load faster.
+`;
+
 // Shapes copied from aistudio.google.com/docs/changelog.md.txt on 2026-12-09.
 const GEMINI = `> ## AI Agent Context
 > - Full documentation index: https://aistudio.google.com/llms.txt
@@ -150,5 +178,16 @@ describe("crawlVendorChangelog", () => {
     await expect(
       crawlVendorChangelog(openai, new Date(), async () => "<html></html>"),
     ).rejects.toThrow(/No release note/);
+  });
+});
+
+describe("OpenAI changelog below a showcase", () => {
+  it("reads the dated entries and ignores the undated showcase", () => {
+    expect(
+      parseOpenAiChangelog(OPENAI_NESTED).map(({ day, text }) => [day, text]),
+    ).toEqual([
+      ["2026-12-21", "Approved organizations can use GPT-6.2 Cyber."],
+      ["2026-11-24", "Usage reports load faster."],
+    ]);
   });
 });

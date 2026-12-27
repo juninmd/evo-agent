@@ -46,7 +46,9 @@ function fence(command: string): string {
 }
 
 /** Release notes title an item with its own first words; print only the rest. */
-export function restAfterTitle(item: BriefItem): string {
+export function restAfterTitle(
+  item: Pick<BriefItem, "title" | "line">,
+): string {
   const core = item.title
     .replace(/^Até \d{2}\/\d{2}\/\d{4}: /, "")
     .replace(/…$/, "")

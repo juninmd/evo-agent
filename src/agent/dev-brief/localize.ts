@@ -13,7 +13,7 @@ const IDENTIFIER =
   /\b[a-z][a-z0-9.]*(?:_[a-z0-9.]+|-[a-z0-9.]*\d[a-z0-9.]*)+\b/gi;
 
 export const LOCALIZE_SYSTEM_PROMPT = [
-  "Você edita um boletim diário em pt-BR, com acentuação correta, para devs que usam IA.",
+  "Você edita um boletim em pt-BR, com acentuação correta, para devs que usam IA.",
   `Para cada item numerado, escreva um título de até ${MAX_TITLE} caracteres que diga o que mudou`,
   "e comece pelo produto, e UMA frase com o que o dev precisa saber ou fazer.",
   "Copie nomes de produtos, modelos, comandos, flags e campos de API exatamente como no item.",
@@ -43,10 +43,10 @@ function anchored(text: string, source: string): boolean {
  * pt-BR title and line per item, in one call. An item the model skips,
  * garbles or embellishes keeps the source wording: the brief always ships.
  */
-export async function localizeItems(
+export async function localizeItems<T extends { title: string; line: string }>(
   ask: Ask,
-  items: BriefItem[],
-): Promise<BriefItem[]> {
+  items: T[],
+): Promise<T[]> {
   if (items.length === 0) return items;
   const material = items
     .map(
@@ -63,7 +63,7 @@ export async function localizeItems(
     if (value && typeof value === "object") parsed = value as typeof parsed;
   } catch (err) {
     log.warn(
-      `Dev brief kept the source wording: ${err instanceof Error ? err.message : String(err)}`,
+      `Kept the source wording: ${err instanceof Error ? err.message : String(err)}`,
     );
     return items;
   }

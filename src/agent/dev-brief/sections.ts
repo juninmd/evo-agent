@@ -101,13 +101,10 @@ export function communityItems(recent: Article[]): BriefItem[] {
  * First item of each key, then the rest in order: one busy forum or vendor
  * cannot fill a whole section.
  */
-export function spreadBy(
-  items: BriefItem[],
-  key: (item: BriefItem) => string,
-): BriefItem[] {
+export function spreadBy<T>(items: T[], key: (item: T) => string): T[] {
   const seen = new Set<string>();
-  const first: BriefItem[] = [];
-  const rest: BriefItem[] = [];
+  const first: T[] = [];
+  const rest: T[] = [];
   for (const item of items) {
     const k = key(item);
     (seen.has(k) ? rest : first).push(item);

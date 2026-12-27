@@ -13,6 +13,7 @@ export type RunMode =
   | "DEV_TIPS"
   | "SKILL_WEEK"
   | "DEV_BRIEF"
+  | "AI_WEEK"
   | "WEEKLY"
   | "BIWEEKLY"
   | "MONTHLY"
@@ -34,6 +35,7 @@ const RUN_MODES = new Set<RunMode>([
   "DEV_TIPS",
   "SKILL_WEEK",
   "DEV_BRIEF",
+  "AI_WEEK",
   "WEEKLY",
   "BIWEEKLY",
   "MONTHLY",

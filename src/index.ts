@@ -16,6 +16,7 @@ import {
   generateArticle,
   generatePeriodReport,
 } from "./agent/writer.js";
+import { aiWeekCycle } from "./ai-week.js";
 import { startApiServer } from "./api/server.js";
 import { config, loadConfig, type RunMode } from "./config.js";
 import { crawlAll } from "./crawler/index.js";
@@ -392,6 +393,7 @@ const ONE_SHOT_MODES: Partial<Record<RunMode, () => Promise<number>>> = {
   DEV_TIPS: () => runCycle("devtips", devTipsCycle),
   SKILL_WEEK: () => runCycle("skillweek", skillWeekCycle),
   DEV_BRIEF: () => runCycle("devbrief", devBriefCycle),
+  AI_WEEK: () => runCycle("aiweek", aiWeekCycle),
   WEEKLY: () => runCycle("weekly", () => reportCycle("weekly")),
   BIWEEKLY: () => runCycle("biweekly", () => reportCycle("biweekly")),
   MONTHLY: () => runCycle("monthly", () => reportCycle("monthly")),
@@ -547,6 +549,18 @@ async function main() {
     { timezone: config.timezone },
   );
 
+  // Sunday morning: closes the week, a day after the hands-on lesson.
+  const aiWeekCron = "0 10 * * 0";
+  cron.schedule(
+    aiWeekCron,
+    () => {
+      cycles
+        .run("aiweek", aiWeekCycle)
+        .catch((e) => log.error(`AI week cycle error: ${errMsg(e)}`));
+    },
+    { timezone: config.timezone },
+  );
+
   const ebookCron = "30 19 * * 0";
   cron.schedule(
     ebookCron,
@@ -579,7 +593,7 @@ async function main() {
   );
 
   log.info(
-    `Scheduled: learn=every ${config.crawlIntervalMinutes}min, article=${config.articleCron} (${config.dailyEditions}/dia), sweep=${dailySweepCron}, radar=${config.radarCron}, weekly=${weeklyCron}, skillWeek=${skillWeekCron}, ebook=${ebookCron}, modelAlerts=${config.modelAlertCron}`,
+    `Scheduled: learn=every ${config.crawlIntervalMinutes}min, article=${config.articleCron} (${config.dailyEditions}/dia), sweep=${dailySweepCron}, radar=${config.radarCron}, weekly=${weeklyCron}, skillWeek=${skillWeekCron}, aiWeek=${aiWeekCron}, ebook=${ebookCron}, modelAlerts=${config.modelAlertCron}`,
   );
 
   closeOnSignal(0);

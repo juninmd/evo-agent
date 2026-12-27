@@ -70,6 +70,7 @@ flowchart TD
 - **Proveniência da evidência**: cada destaque selecionado preserva URL da fonte, título e trecho de apoio
 - **Auto-aprimoramento com guarda**: candidatos de prompt são pontuados, versionados, promovidos só sem regressão e podem sofrer rollback
 - **Geração de artigos**: uma edição diária longa (sem repetir fontes no dia) e relatórios semanais/periódicos em pt-BR via LLM, com evidência ampliada de Reddit/comunidade quando disponível
+- **Semana de IA** (`AI_WEEK`): um resumo por semana com modelos novos, novidades nas APIs, agent harnesses, skills, plugins, hooks, prompts e ferramentas em alta. As release notes de cada harness viram uma entrada por produto, sem correções nem chores, e as linhas sobre skills, plugins e hooks vão para as seções deles. Os repositórios são ordenados por estrelas ganhas na semana, não pelo total, e não se repetem por quatro edições. Repositório com muitas estrelas e quase nenhum fork, repositório novo sem licença reconhecida e pacote de jailbreak ficam de fora; os demais saem marcados como não auditados
 - **Skill da semana** (`SKILL_WEEK`): uma aula prática por semana, com passo a passo, exercício e armadilhas. Todo bloco de código e todo comando precisa existir na fonte, senão a aula é descartada e a edição sai sem ela. Não há cota de tópicos: cada item recebe nota de 0 a 10 (executável, tração, transferível entre harnesses, novo nos últimos 60 dias, mensurável) e cai em uma faixa, "Experimente" (card com comando ou artefato) ou "Fique sabendo" (uma linha). Um orçamento de cerca de 12 min de leitura rebaixa itens de faixa em vez de cortá-los. Posts de Reddit, HN e Google News só viram item com repositório, docs ou release por trás; debates entram agregados no "Termômetro"; pré-releases, notícias de negócio e repetidos são descartados e contados no rodapé. O "Placar" traz os repositórios de skills mais estrelados e o índice da Artificial Analysis
 - **Material completo das fontes**: além do resumo, o crawler guarda o corpo de feeds e READMEs em Markdown com os blocos de código (coluna `body`, até 12 mil caracteres) e os links externos de posts do Reddit
 - **Ebook vivo**: manual semanal e refinável de desenvolvimento assistido por IA, publicado no GitHub Pages
@@ -179,6 +180,7 @@ Defina `RUN_MODE` para controlar a execução (`npm start -- --help` imprime est
 | `DAILY_SWEEP` | Publica o que falta do orçamento de edições de hoje, recuperando um horário que falhou antes; não faz nada se o dia está completo |
 | `RADAR` | Publica o radar entre fontes (tabelas determinísticas mais uma leitura escrita pelo modelo, sem portão editorial) e sai |
 | `TECHLEAD` | Publica o digest para tech leads e sai |
+| `AI_WEEK` | Publica a "Semana de IA" dos últimos 7 dias como `aiweek-<data>` e sai, com um card no Telegram de uma linha por seção; no `DAEMON` roda aos domingos às 10h. As frases vão para pt-BR via LiteLLM e, sem resposta válida, ficam no texto da fonte. Na primeira edição só entram repositórios criados nos últimos 30 dias, porque o ganho semanal dos antigos depende do histórico que o `CRAWL` começa a gravar. Falha só quando não há nenhuma novidade |
 | `SKILL_WEEK` | Publica a "Skill da semana" (aula prática + itens verificados em faixas, Placar e Termômetro) como `skillweek-<data>` e sai; no `DAEMON` roda aos sábados às 10h; falha só quando nenhum item da semana passa no filtro |
 | `DEV_BRIEF` | Publica o "Radar dev" curto do dia como `devbrief-<data>`: O que vai quebrar (deprecações com data de Claude, OpenAI e Gemini), Novidades do Claude (release notes da API, SDKs, Claude Code), Changelogs das empresas (APIs da OpenAI e do Gemini, Cursor, GitHub, Codex/Gemini/Copilot CLI, Windsurf; um por empresa antes de repetir), Modelos novos (tabela com preço, contexto, pesos e onde rodar), O que a comunidade está discutindo (Reddit, HN, TabNews e Lobsters das últimas 24 h, por votos e comentários; um por fórum antes de repetir), Repositórios em alta (estrelas/dia em 7 dias, novo ou veterano, comando de instalação) e Ferramentas novas (MCP Registry, skills). Envia no Telegram só os 8 destaques, numerados, com botões 👍 / 👎 / já sabia por item, e sai; falha só quando nenhuma seção tem item |
 | `DEV_TIPS` | Transforma as release notes da semana de Claude Code, VS Code e OpenCode em dicas práticas (o que mudou, como usar, boa prática), publicadas como `devtips-<data>`, e sai; falha sem candidatos e cai para um ranking quando a saída do modelo cita algo fora do material |
@@ -252,6 +254,7 @@ src/
     feed-items.ts       # Janela de recência, seleção mais novo primeiro, fallback de resumo
     hf-papers.ts        # Hugging Face Daily Papers ranqueado por votos
     model-launches.ts   # Modelos em alta no HF + lançamentos de modelos (OpenRouter)
+    agent-kits.ts       # Estrelas por dia de skills, plugins, hooks e prompts (busca por tópico no GitHub)
     agent-skills.ts     # Repositórios de skills de agentes (GitHub topic:agent-skills + README)
     reddit.ts           # Ritmo, rate limit e sinais da comunidade do Reddit
     reddit-smoke.ts     # Smoke test isolado dos sinais do Reddit
@@ -261,6 +264,7 @@ src/
     improver.ts         # Auto-aprimoramento: atualiza prompt e palavras-chave a partir das fontes recentes
     writer.ts           # Geração de artigos e relatórios semanais via LLM
     ebook.ts            # Refino do manual vivo
+    ai-week/            # Semana de IA: release notes por harness, repositórios em alta, página e card
     skill-week/         # Skill da semana: nota, faixas sem cota, aula com código ancorado na fonte
     editorial-renderer.ts # Renderização determinística de artigos e citações
     prompt-policy.ts    # Política de promoção e rollback de prompts
