@@ -246,6 +246,18 @@ export async function notifyDevBrief(
   );
 }
 
+/** Weekly AI digest: one line per section, the page has the rest. */
+export async function notifyAiWeek(
+  message: string,
+  url: string,
+): Promise<TelegramDeliveryResult> {
+  return sendMessage(message, {
+    url,
+    label: "📖 Ler a semana completa",
+    previewUrl: siteRootOf(url),
+  });
+}
+
 export async function notifyDevAlert(
   kind: "claude" | "breaking",
   title: string,

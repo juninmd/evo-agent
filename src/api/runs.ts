@@ -13,6 +13,7 @@ export const RUNNABLE_MODES = [
   "DEV_TIPS",
   "SKILL_WEEK",
   "DEV_BRIEF",
+  "AI_WEEK",
   "WEEKLY",
   "BIWEEKLY",
   "MONTHLY",

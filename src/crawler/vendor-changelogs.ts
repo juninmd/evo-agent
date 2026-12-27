@@ -27,6 +27,7 @@ function pushNote(notes: ReleaseNote[], day: string | null, lines: string[]) {
 /**
  * `## December, 2026` sets the month, `### Dec 6` opens one entry; its first
  * line ("Feature · Model: x") is a label, the paragraphs below are the note.
+ * Since Dec 2026 both sit one level deeper, below a "What's new" showcase.
  */
 export function parseOpenAiChangelog(markdown: string): ReleaseNote[] {
   const notes: ReleaseNote[] = [];
@@ -41,14 +42,14 @@ export function parseOpenAiChangelog(markdown: string): ReleaseNote[] {
     labelSeen = false;
   };
   for (const line of markdown.split("\n")) {
-    const monthHeading = line.match(/^##\s+([A-Za-z]+),?\s+(\d{4})\s*$/);
+    const monthHeading = line.match(/^#{2,3}\s+([A-Za-z]+),?\s+(\d{4})\s*$/);
     if (monthHeading) {
       flush();
       const name = monthName(monthHeading[1]);
       month = name ? { name, year: monthHeading[2] } : null;
       continue;
     }
-    const dayHeading = line.match(/^###\s+([A-Za-z]+)\s+(\d{1,2})\s*$/);
+    const dayHeading = line.match(/^#{3,4}\s+([A-Za-z]+)\s+(\d{1,2})\s*$/);
     if (dayHeading) {
       flush();
       const name = monthName(dayHeading[1]);

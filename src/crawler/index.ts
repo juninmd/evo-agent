@@ -11,6 +11,7 @@ import { repoStars } from "../knowledge/repo-stars.js";
 import { db } from "../knowledge/store.js";
 import { HTTP_LIMITS } from "../utils/http-limits.js";
 import { log } from "../utils/logger.js";
+import { AGENT_KITS_SOURCE, crawlAgentKits } from "./agent-kits.js";
 import { AGENT_SKILLS_SOURCE, crawlAgentSkills } from "./agent-skills.js";
 import { AGENT_SOURCES } from "./agent-sources.js";
 import { CLAUDE_NOTES_SOURCE, crawlClaudeNotes } from "./claude-notes.js";
@@ -1398,6 +1399,7 @@ async function crawlAllInner(): Promise<CrawlReport> {
     },
     { name: "GitHub Trending", fn: crawlGitHubTrending },
     { name: AGENT_SKILLS_SOURCE, fn: () => crawlAgentSkills() },
+    { name: AGENT_KITS_SOURCE, fn: () => crawlAgentKits() },
     { name: CLAUDE_NOTES_SOURCE, fn: () => crawlClaudeNotes() },
     ...VENDOR_CHANGELOGS.map((changelog) => ({
       name: changelog.source,

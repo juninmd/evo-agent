@@ -4,6 +4,7 @@ export type ReportPeriod =
   | "devtips"
   | "skillweek"
   | "devbrief"
+  | "aiweek"
   | "weekly"
   | "biweekly"
   | "monthly"

@@ -18,6 +18,7 @@ const PERIODS = new Set<string>([
   "devtips",
   "skillweek",
   "devbrief",
+  "aiweek",
   "weekly",
   "biweekly",
   "monthly",

@@ -13,7 +13,8 @@ evo-agent: set RUN_MODE (default DAEMON) and run `npm start`.
   TECHLEAD      Publish the tech-lead digest, exit
   DEV_TIPS      Weekly tips from Claude Code, VS Code and OpenCode release notes
   SKILL_WEEK    Weekly lesson: one hands-on tutorial plus every vetted item, exit
-  DEV_BRIEF     Short daily brief: Claude, breaking changes, models, repos, tools, exit
+  DEV_BRIEF     Short daily brief: Claude, breaking, changelogs, models, community, exit
+  AI_WEEK       Weekly AI digest: models, harnesses, skills, plugins, hooks, prompts, exit
   WEEKLY        Publish the weekly report, exit
   BIWEEKLY      Publish the biweekly report, exit
   MONTHLY       Publish the monthly report, exit
