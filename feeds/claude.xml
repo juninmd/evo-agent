@@ -7,6 +7,20 @@
   <link rel="alternate" href="https://juninmd.github.io/evo-agent/"/>
   <updated>2026-12-27T00:00:00Z</updated>
   <entry>
+    <id>https://juninmd.github.io/evo-agent/reports/aiweek-2026-12-27-aiweek-2026-12-27</id>
+    <title>Semana de IA: 21/12 a 27/12/2026</title>
+    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/aiweek-2026-12-27-aiweek-2026-12-27"/>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary type="text">51 novidades da semana. Modelos novos: 5 lançamentos; Novidades nas APIs: The Claude Tag API can now manage a Claude Tag Bundle’s service credentials and allowed…; Agent harnesses: Claude Code; Skills: doorlessai/explainer-video; Plugins: Jaksenc/icon-design; Hooks: crocs/redhand; Prompts e contexto: ESRHENG/ai-ugc-realism-skill; Ferramentas em alta: stablyai/orca.</summary>
+    <category term="semana-ia"/>
+    <category term="modelos"/>
+    <category term="harness"/>
+    <category term="skills"/>
+    <category term="plugins"/>
+    <category term="hooks"/>
+    <category term="prompts"/>
+  </entry>
+  <entry>
     <id>https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-27-devbrief-2026-12-27</id>
     <title>Radar dev 27/12/2026</title>
     <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-27-devbrief-2026-12-27"/>
@@ -488,22 +502,5 @@
     <category term="opencode"/>
     <category term="boas-praticas"/>
     <category term="dicas"/>
-  </entry>
-  <entry>
-    <id>https://juninmd.github.io/evo-agent/articles/2026-11-03-anthropic-revela-compromisso-de-900-bilhoes-de-dolares-e-claude-code-expoe-senha</id>
-    <title>Anthropic revela compromisso de 900 bilhões de dólares e Claude Code expõe senhas no shell</title>
-    <link rel="alternate" href="https://juninmd.github.io/evo-agent/articles/2026-11-03-anthropic-revela-compromisso-de-900-bilhoes-de-dolares-e-claude-code-expoe-senha"/>
-    <updated>2026-11-03T00:00:00Z</updated>
-    <summary type="text">Claude Code pode deixar senhas visíveis no processo zsh de comandos curl, enquanto Ollama remove o limite de 128k tokens para Claude Code. Relatório do arXiv prevê o tempo de builds CI em projetos de machine learning.</summary>
-    <category term="copilot-cli"/>
-    <category term="reddit"/>
-    <category term="ollama"/>
-    <category term="claude-code"/>
-    <category term="openai"/>
-    <category term="github"/>
-    <category term="arxiv-csse"/>
-    <category term="copilot"/>
-    <category term="coding-agent"/>
-    <category term="claude"/>
   </entry>
 </feed>

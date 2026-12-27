@@ -7,6 +7,20 @@
   <link rel="alternate" href="https://juninmd.github.io/evo-agent/"/>
   <updated>2026-12-27T00:00:00Z</updated>
   <entry>
+    <id>https://juninmd.github.io/evo-agent/reports/aiweek-2026-12-27-aiweek-2026-12-27</id>
+    <title>Semana de IA: 21/12 a 27/12/2026</title>
+    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/aiweek-2026-12-27-aiweek-2026-12-27"/>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary type="text">51 novidades da semana. Modelos novos: 5 lançamentos; Novidades nas APIs: The Claude Tag API can now manage a Claude Tag Bundle’s service credentials and allowed…; Agent harnesses: Claude Code; Skills: doorlessai/explainer-video; Plugins: Jaksenc/icon-design; Hooks: crocs/redhand; Prompts e contexto: ESRHENG/ai-ugc-realism-skill; Ferramentas em alta: stablyai/orca.</summary>
+    <category term="semana-ia"/>
+    <category term="modelos"/>
+    <category term="harness"/>
+    <category term="skills"/>
+    <category term="plugins"/>
+    <category term="hooks"/>
+    <category term="prompts"/>
+  </entry>
+  <entry>
     <id>https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-27-devbrief-2026-12-27</id>
     <title>Radar dev 27/12/2026</title>
     <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2026-12-27-devbrief-2026-12-27"/>
@@ -481,17 +495,5 @@
     <category term="vendors"/>
     <category term="papers"/>
     <category term="community"/>
-  </entry>
-  <entry>
-    <id>https://juninmd.github.io/evo-agent/reports/skillweek-2026-11-21-skillweek-2026-11-21</id>
-    <title>Laboratório da semana — 21/11/2026</title>
-    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/skillweek-2026-11-21-skillweek-2026-11-21"/>
-    <updated>2026-11-21T00:00:00Z</updated>
-    <summary type="text">363 itens verificados para experimentar nesta semana.</summary>
-    <category term="skills"/>
-    <category term="agentes"/>
-    <category term="harness"/>
-    <category term="laboratorio"/>
-    <category term="pratica"/>
   </entry>
 </feed>
