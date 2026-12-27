@@ -44,12 +44,12 @@ import type {
   WeekSection,
   WeekSections,
 } from "./render.js";
+import { type Localize, translate } from "./translate.js";
 
 export const WINDOW_DAYS = 7;
 /** A repo already recommended stays out for four editions. */
 const REPO_NOVELTY_DAYS = 28;
 const LIMITS = { models: 8, apis: 6, harness: 3, topic: 4, kits: 4, tools: 5 };
-const TRANSLATE_BATCH = 15;
 const API_SOURCES = new Set([
   CLAUDE_NOTES_SOURCE,
   OPENAI_CHANGELOG_SOURCE,
@@ -68,7 +68,7 @@ export interface AiWeekDeps {
   /** Repos recommended by recent editions. */
   seen: (today: string) => Set<string>;
   stack: string[];
-  localize: (items: WeekItem[]) => Promise<WeekItem[]>;
+  localize: Localize;
 }
 
 const defaultDeps: AiWeekDeps = {
@@ -145,30 +145,6 @@ async function withCommand(
   const command = installCommand(text);
   // "-r requirements.txt" only runs inside a clone the reader does not have.
   return { ...item, command: command?.includes(" -r ") ? null : command };
-}
-
-/** Small batches: one call for sixty items would overrun the output limit. */
-async function translate(
-  sections: WeekSections,
-  localize: AiWeekDeps["localize"],
-): Promise<void> {
-  const groups = [...sections]
-    .filter(([section]) => section !== "models")
-    .flatMap(([, list]) => list);
-  const items = groups.flatMap((group) => group.items);
-  const done: WeekItem[] = [];
-  for (let i = 0; i < items.length; i += TRANSLATE_BATCH) {
-    const batch = items.slice(i, i + TRANSLATE_BATCH);
-    const result = await localize(batch);
-    batch.forEach((item, index) => {
-      const next = result[index] ?? item;
-      done.push(item.keepTitle ? { ...next, title: item.title } : next);
-    });
-  }
-  let index = 0;
-  for (const group of groups) {
-    group.items = group.items.map(() => done[index++]);
-  }
 }
 
 export async function generateAiWeek(
