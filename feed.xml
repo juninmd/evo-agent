@@ -7,6 +7,17 @@
   <link rel="alternate" href="https://juninmd.github.io/evo-agent/"/>
   <updated>2027-01-01T00:00:00Z</updated>
   <entry>
+    <id>https://juninmd.github.io/evo-agent/reports/monthly-2027-01-01-relatorio-mensal-inteligencia-artificial-e-rankings-e-agentes-autonomos-e-code-v</id>
+    <title>Relatorio Mensal: Inteligência Artificial e Rankings e Agentes Autônomos e Code-Video</title>
+    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/monthly-2027-01-01-relatorio-mensal-inteligencia-artificial-e-rankings-e-agentes-autonomos-e-code-v"/>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary type="text">A Artificial Analysis divulgou a atualização de seu Índice de Inteligência 12/2026, onde o Grok 5 estreou no top 10, assumindo posições destacadas com sua versão Max, enquanto o Claude Opus 5.6 manteve a liderança geral. No segmento de pesos abertos, o Kimi K3.1 Pro destacouse como líder, refletindo uma mudança estratégica na competição de eficiência e capacidade entre os principais players do mercado. Artificial Analysis
+   A OpenRouter adicionou o modelo Hy4.1 flash da Tencent à sua plataforma, destacandose por oferecer um contexto extraordinário de 1 milhão de tokens e ser um modelo de raciocínio multimodal de pesos abertos. Com 12B de parâmetros ativos — aproximadamente um quarto do seu modelo flagship Hy4 — ele promete competir em eficiência custosbenefício, cobrando US$ 0.035 / 0.141</summary>
+    <category term="monthly-report"/>
+    <category term="ai-agents"/>
+    <category term="llm"/>
+  </entry>
+  <entry>
     <id>https://juninmd.github.io/evo-agent/reports/devbrief-2027-01-01-devbrief-2027-01-01</id>
     <title>Radar dev 01/01/2027</title>
     <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2027-01-01-devbrief-2027-01-01"/>
@@ -480,18 +491,6 @@
     <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2026-11-28-devbrief-2026-11-28"/>
     <updated>2026-11-28T00:00:00Z</updated>
     <summary type="text">5 destaques: Até 30/11/2026: We announced the…; MCP: Tares; Até 30/11/2026: We’ve deprecated fast…; Até 22/01/2027: We announced the…; MCP: ai.clawfetch/mcp.</summary>
-    <category term="claude"/>
-    <category term="modelos"/>
-    <category term="repos"/>
-    <category term="ferramentas"/>
-    <category term="radar-dev"/>
-  </entry>
-  <entry>
-    <id>https://juninmd.github.io/evo-agent/reports/devbrief-2026-11-27-devbrief-2026-11-27</id>
-    <title>Radar dev 27/11/2026</title>
-    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2026-11-27-devbrief-2026-11-27"/>
-    <updated>2026-11-27T00:00:00Z</updated>
-    <summary type="text">5 destaques: Até 30/11/2026: We announced the…; MCP: InstantClips; Até 30/11/2026: We’ve deprecated fast…; Até 22/01/2027: We announced the…; MCP: Pidgeon.</summary>
     <category term="claude"/>
     <category term="modelos"/>
     <category term="repos"/>
