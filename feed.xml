@@ -7,6 +7,18 @@
   <link rel="alternate" href="https://juninmd.github.io/evo-agent/"/>
   <updated>2027-01-02T00:00:00Z</updated>
   <entry>
+    <id>https://juninmd.github.io/evo-agent/reports/skillweek-2027-01-02-skillweek-2027-01-02</id>
+    <title>Laboratório da semana — 02/01/2027</title>
+    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/skillweek-2027-01-02-skillweek-2027-01-02"/>
+    <updated>2027-01-02T00:00:00Z</updated>
+    <summary type="text">46 itens verificados para experimentar nesta semana.</summary>
+    <category term="skills"/>
+    <category term="agentes"/>
+    <category term="harness"/>
+    <category term="laboratorio"/>
+    <category term="pratica"/>
+  </entry>
+  <entry>
     <id>https://juninmd.github.io/evo-agent/reports/devbrief-2027-01-02-devbrief-2027-01-02</id>
     <title>Radar dev 02/01/2027</title>
     <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/devbrief-2027-01-02-devbrief-2027-01-02"/>
@@ -486,17 +498,5 @@
     <category term="repos"/>
     <category term="ferramentas"/>
     <category term="radar-dev"/>
-  </entry>
-  <entry>
-    <id>https://juninmd.github.io/evo-agent/reports/skillweek-2026-11-28-skillweek-2026-11-28</id>
-    <title>Laboratório da semana — 28/11/2026</title>
-    <link rel="alternate" href="https://juninmd.github.io/evo-agent/reports/skillweek-2026-11-28-skillweek-2026-11-28"/>
-    <updated>2026-11-28T00:00:00Z</updated>
-    <summary type="text">357 itens verificados para experimentar nesta semana.</summary>
-    <category term="skills"/>
-    <category term="agentes"/>
-    <category term="harness"/>
-    <category term="laboratorio"/>
-    <category term="pratica"/>
   </entry>
 </feed>
